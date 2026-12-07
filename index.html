@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light only">
-<title>PulPilot</title>
+<meta name="color-scheme" content="light dark">
+<title>Finly</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{color-scheme:light only;
+:root{color-scheme:light;
   --bg:#F3F5FB;--card:#fff;--line:#E4E8F2;--ink:#0F172A;--mut:#64748B;--soft:#EEF1F9;
   --a:#4F46E5;--b:#2563EB;--c:#06B6D4;--g:#10B981;--r:#F43F5E;--y:#F59E0B;
   --grad:linear-gradient(135deg,#4F46E5 0%,#2563EB 55%,#06B6D4 100%);
@@ -89,10 +89,38 @@ svg{display:block;max-width:100%}.legend{flex:1;min-width:0}.legend div{display:
 .lrow{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:5px 6px;border-radius:11px;font:inherit;color:inherit;text-align:left;font-size:13px}
 .lrow.on{background:var(--soft)}.lrow i{width:10px;height:10px;border-radius:3px;flex:none}.lrow .ln{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lrow .rr{text-align:right;line-height:1.15}.lrow .rr small{display:block;color:var(--mut);font-size:10px}
+
+/* Finly theme switch */
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0B1220;--card:#111C2E;--line:#26354B;--ink:#E5ECF6;--mut:#9AAAC0;--soft:#1B2A40}
+:root[data-theme="dark"] html,:root[data-theme="dark"] body{background-color:var(--bg);color:var(--ink)}
+:root[data-theme="dark"] body{background-image:linear-gradient(rgba(129,145,190,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(129,145,190,.045) 1px,transparent 1px)}
+:root[data-theme="dark"] header{background:rgba(11,18,32,.88)}
+:root[data-theme="dark"] .ib,:root[data-theme="dark"] .nav button{background:var(--card);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .tabs{background:rgba(17,28,46,.94);border-color:var(--line)}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .tip{background:var(--card);border-color:var(--line);color:var(--ink)}
+:root[data-theme="dark"] .tile,:root[data-theme="dark"] .chart .ro,:root[data-theme="dark"] .seg{background:var(--soft)}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:#0F1A2B;color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] input::placeholder,:root[data-theme="dark"] textarea::placeholder{color:#71839C}
+:root[data-theme="dark"] .seg button{color:var(--mut)}
+:root[data-theme="dark"] .seg button.on{background:#263957;color:#C7D7FF;box-shadow:none}
+:root[data-theme="dark"] .btn.sec{background:var(--soft);color:var(--ink)}
+:root[data-theme="dark"] .btn.red{background:#3A1E2A;color:#FDA4AF}
+:root[data-theme="dark"] .tip.w{background:#342B1B;border-color:#66502A}
+:root[data-theme="dark"] .tip.b{background:#351F2A;border-color:#633044}
+:root[data-theme="dark"] .tip.g{background:#163329;border-color:#245A46}
+:root[data-theme="dark"] .sheet{background:var(--card);color:var(--ink)}
+:root[data-theme="dark"] .sheet-bg{background:rgba(0,0,0,.62)}
+:root[data-theme="dark"] .chip{background:var(--soft);color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .chip.on{background:#243958;color:#C7D7FF;border-color:#45679B}
+:root[data-theme="dark"] .lrow.on{background:var(--soft)}
+:root[data-theme="dark"] .bar{background:#26354B}
+:root[data-theme="dark"] .tx{color:var(--ink);border-bottom-color:var(--line)}
+:root[data-theme="dark"] .dl{border-top-color:var(--line)}
+
 </style>
 </head>
 <body>
-<header><div class="logo"><i><svg class="i" style="stroke:#fff;width:18px;height:18px" viewBox="0 0 24 24"><path d="M2 12h5l2-6 4 12 2-6h7"/></svg></i><div>PulPilot<small>Your money. Your control.</small></div></div>
+<header><div class="logo"><i><svg class="i" style="stroke:#fff;width:18px;height:18px" viewBox="0 0 24 24"><path d="M2 12h5l2-6 4 12 2-6h7"/></svg></i><div>Finly<small>Your money. Your control.</small></div></div>
 <button class="ib" data-tab="more" aria-label="settings"><svg class="i" viewBox="0 0 24 24" id="gear"></svg></button></header>
 <div id="app"></div>
 <nav class="tabs" id="tabs"></nav>
@@ -109,11 +137,12 @@ const KEY = "pulpilot_v2", MAXA = 1e12, CURS = ["UZS","USD","EUR"], SYM = {USD:"
 const CE = ["food","transport","home","health","fun","shopping","education","other"], CI = ["salary","side","gift","other"];
 const ICON = {food:"🍽",transport:"🚕",home:"🏠",health:"💊",fun:"🎬",shopping:"🛍",education:"📚",other:"📦",salary:"💼",side:"🧩",gift:"🎁",regular:"🔁",goal:"💎"};
 const COL = {food:"#F59E0B",transport:"#06B6D4",home:"#6366F1",health:"#F43F5E",fun:"#A855F7",shopping:"#EC4899",education:"#3B82F6",other:"#94A3B8",regular:"#14B8A6",goal:"#4F46E5",salary:"#10B981",side:"#06B6D4",gift:"#F59E0B"};
-const fresh = () => ({v:3, lang:null, cur:"UZS", rates:{USD:12500, EUR:14500}, ratesTs:null, tx:[], goals:[], rec:[], bud:[], debts:[], deposits:[], payday:1, nid:1});
+const fresh = () => ({v:3, lang:null, cur:"UZS", rates:{USD:12500, EUR:14500}, ratesTs:null, theme:"light", tx:[], goals:[], rec:[], bud:[], debts:[], deposits:[], payday:1, nid:1});
 function migrate(o){
   const f = fresh(); o = Object.assign(f, o || {});
   if (!o.rates || !o.rates.USD || !o.rates.EUR) o.rates = f.rates;
   if (!CURS.includes(o.cur)) o.cur = "UZS";
+  if (!["light","dark"].includes(o.theme)) o.theme = "light";
   ["tx","goals","rec","bud","debts","deposits"].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
   o.tx.forEach(t => { t.cur = t.cur || "UZS"; t.cat = t.cat || "other"; t.kind = ["income","expense","save"].includes(t.kind) ? t.kind : "expense"; });
   o.goals.forEach(g => { g.cur = g.cur || "UZS"; g.saved = g.saved || 0; });
@@ -124,6 +153,16 @@ function migrate(o){
 }
 let S = migrate((function(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } })());
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function applyTheme(){
+  const theme = S.theme === "dark" ? "dark" : "light";
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
+  if (tg) { try {
+    tg.setHeaderColor(theme === "dark" ? "#0B1220" : "#F3F5FB");
+    tg.setBackgroundColor(theme === "dark" ? "#0B1220" : "#F3F5FB");
+    tg.setBottomBarColor(theme === "dark" ? "#111C2E" : "#FFFFFF");
+  } catch(e) {} }
+}
 const uid = () => S.nid++;
 
 /* ================= тексты ================= */
@@ -145,10 +184,10 @@ ru:{home:"Главная",hist:"История",stats:"Аналитика",goals
  gDeposit:"Пополнить",gWithdraw:"Снять",gSaved:"Накоплено",gPct:"{p}% от цели",gNeed:"Нужно откладывать ≈ {x} в месяц",gEta:"При текущем темпе ≈ {n} мес.",gDone:"Цель достигнута 🎉",gNoPace:"Пополни цель, чтобы увидеть срок",
  gAmt:"Сумма",gNoFunds:"Недостаточно доступных средств",gNoSaved:"В цели нет столько средств",gDelAsk:"Удалить цель? Накопленное вернётся на баланс.",gMoved:"Готово",
  regular:"Регулярные платежи",regInfo:"Проводятся сами в нужный день месяца и учитываются в прогнозе.",regName:"Название (например, Аренда)",regDay:"День месяца (1–31)",regAdd:"Добавить",regEmpty:"Регулярных платежей пока нет.",dayN:"{d}-го числа",
- depositsTitle:"Вклады",depositAdd:"Добавить вклад",depositBank:"Банк / организация",depositName:"Название вклада",depositPrincipal:"Первоначальная сумма",depositRate:"Годовая ставка, %",depositTerm:"Срок, месяцев",depositStart:"Дата открытия",depositFrequency:"Выплата процентов",depositDaily:"Ежедневно",depositMonthly:"Ежемесячно",depositEnd:"В конце срока",depositCapitalized:"Капитализация процентов",depositAllowTopups:"Разрешить пополнение",depositTopup:"Пополнить вклад",depositTopupAmount:"Сумма пополнения",depositValue:"Текущая сумма (оценка)",depositProfit:"Ожидаемая прибыль",depositMaturity:"Дата окончания",depositEmpty:"Вкладов пока нет.",depositSaved:"Вклад добавлен",depositTopupSaved:"Пополнение добавлено",depositTopups:"Пополнения",depositNoTopups:"Пополнение запрещено условиями вклада",depositBad:"Проверь сумму, ставку, срок и дату",depositRemove:"Закрыть вклад",depositRemoveAsk:"Закрыть вклад? Его расчётная сумма будет возвращена в доступный баланс.",depositCount:"Вкладов",depositTermsNote:"Расчёт ориентировочный. Фактические условия банка и налоги могут отличаться.",depositNoBank:"Укажи банк и название вклада", settings:"Настройки",language:"Язык",currency:"Валюта отображения",rates:"Курсы к UZS",ratesBtn:"Обновить курс (ЦБ РУз)",ratesOk:"Курс обновлён",ratesFail:"Не удалось обновить. Можно ввести вручную.",ratesAt:"Обновлено: {t}",ratesManual:"Курс не обновлялся — введён вручную",
+ depositsTitle:"Вклады",depositAdd:"Добавить вклад",depositBank:"Банк / организация",depositName:"Название вклада",depositPrincipal:"Первоначальная сумма",depositRate:"Годовая ставка, %",depositTerm:"Срок, месяцев",depositStart:"Дата открытия",depositFrequency:"Выплата процентов",depositDaily:"Ежедневно",depositMonthly:"Ежемесячно",depositEnd:"В конце срока",depositCapitalized:"Капитализация процентов",depositAllowTopups:"Разрешить пополнение",depositTopup:"Пополнить вклад",depositTopupAmount:"Сумма пополнения",depositValue:"Текущая сумма (оценка)",depositProfit:"Ожидаемая прибыль",depositMaturity:"Дата окончания",depositEmpty:"Вкладов пока нет.",depositSaved:"Вклад добавлен",depositTopupSaved:"Пополнение добавлено",depositTopups:"Пополнения",depositNoTopups:"Пополнение запрещено условиями вклада",depositBad:"Проверь сумму, ставку, срок и дату",depositRemove:"Закрыть вклад",depositRemoveAsk:"Закрыть вклад? Его расчётная сумма будет возвращена в доступный баланс.",depositCount:"Вкладов",depositTermsNote:"Расчёт ориентировочный. Фактические условия банка и налоги могут отличаться.",depositNoBank:"Укажи банк и название вклада", settings:"Настройки",theme:"Оформление",themeLight:"Светлая тема",themeDark:"Тёмная тема",language:"Язык",currency:"Валюта отображения",rates:"Курсы к UZS",ratesBtn:"Обновить курс (ЦБ РУз)",ratesOk:"Курс обновлён",ratesFail:"Не удалось обновить. Можно ввести вручную.",ratesAt:"Обновлено: {t}",ratesManual:"Курс не обновлялся — введён вручную",
  data:"Данные",export:"Копировать резервную копию",import:"Восстановить из копии",importHint:"Вставь текст резервной копии:",csv:"Копировать таблицу (CSV)",copied:"Скопировано",restored:"Восстановлено",badBackup:"Не удалось прочитать копию",
  wipe:"Удалить все мои данные",wipeAsk:"Удалить все операции, цели, долги, вклады, лимиты и регулярные платежи? Это нельзя отменить.",
- privacy:"Данные хранятся только на твоём устройстве. PulPilot не просит пароли, PIN-коды и данные карт.",
+ privacy:"Данные хранятся только на твоём устройстве. Finly не просит пароли, PIN-коды и данные карт.",
  tBudWarn:"Лимит «{c}» почти исчерпан ({p}%).",tBudOver:"Лимит «{c}» превышен ({p}%).",tUp:"Расходы выросли на {p}% к прошлому месяцу.",tDown:"Расходы снизились на {p}% к прошлому месяцу. Отлично!",tTop:"Больше всего уходит на «{c}»: {p}% расходов.",tNoToday:"Сегодня ещё нет записей. Чем регулярнее ввод, тем точнее прогноз.",
  wd:["Вс","Пн","Вт","Ср","Чт","Пт","Сб"],ms:["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"],chHint:"👆 Проведи пальцем по графику",chTotal:"Всего",chAvg:"в среднем",chPeak:"пик",opsN:"операций: {n}",noOps:"операций нет",planned:"запланировано",future:"впереди",fcTag:"прогноз",dayChange:"за день",vsAvg:"{p} к среднему",startMonth:"Начало месяца",lgBars:"Расходы за день",lgAvg:"Среднее",lgFact:"Факт",lgProj:"Прогноз",lgBal:"Баланс на конец дня",dayOps:"Операции дня",topCat:"больше всего: {c}",avgShort:"ср.",todayTag:"сегодня",fcDay:"обычные траты ≈ {x}",tapDay:"Нажми на день, чтобы увидеть его операции",months:["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],
  cats:{food:"Еда",transport:"Транспорт",home:"Дом",health:"Здоровье",fun:"Развлечения",shopping:"Покупки",education:"Учёба",other:"Другое",salary:"Зарплата",side:"Подработка",gift:"Подарок",regular:"Регулярное",goal:"Накопления"}},
@@ -169,10 +208,10 @@ uz:{home:"Asosiy",hist:"Tarix",stats:"Tahlil",goals:"Maqsadlar",more:"Yana",debt
  gDeposit:"To‘ldirish",gWithdraw:"Yechish",gSaved:"Jamg‘arilgan",gPct:"Maqsadning {p}%",gNeed:"Oyiga ≈ {x} ajratish kerak",gEta:"Joriy sur’atda ≈ {n} oy",gDone:"Maqsadga erishildi 🎉",gNoPace:"Muddatni ko‘rish uchun maqsadni to‘ldiring",
  gAmt:"Summa",gNoFunds:"Mavjud mablag‘ yetarli emas",gNoSaved:"Maqsadda bunchalik mablag‘ yo‘q",gDelAsk:"Maqsad o‘chirilsinmi? Jamg‘arilgan mablag‘ balansga qaytadi.",gMoved:"Tayyor",
  regular:"Muntazam to‘lovlar",regInfo:"Oyning kerakli kunida avtomatik yoziladi va prognozga kiradi.",regName:"Nomi (masalan, Ijara)",regDay:"Oy kuni (1–31)",regAdd:"Qo‘shish",regEmpty:"Hozircha muntazam to‘lovlar yo‘q.",dayN:"har oyning {d}-kuni",
- depositsTitle:"Omonatlar",depositAdd:"Omonat qo‘shish",depositBank:"Bank / tashkilot",depositName:"Omonat nomi",depositPrincipal:"Boshlang‘ich summa",depositRate:"Yillik stavka, %",depositTerm:"Muddat, oy",depositStart:"Ochilgan sana",depositFrequency:"Foiz to‘lovi",depositDaily:"Har kuni",depositMonthly:"Har oy",depositEnd:"Muddat oxirida",depositCapitalized:"Foiz kapitalizatsiyasi",depositAllowTopups:"To‘ldirishga ruxsat",depositTopup:"Omonatni to‘ldirish",depositTopupAmount:"To‘ldirish summasi",depositValue:"Joriy summa (taxminiy)",depositProfit:"Kutilayotgan foyda",depositMaturity:"Tugash sanasi",depositEmpty:"Hozircha omonat yo‘q.",depositSaved:"Omonat qo‘shildi",depositTopupSaved:"To‘ldirish qo‘shildi",depositTopups:"To‘ldirishlar",depositNoTopups:"Omonat shartlari to‘ldirishga ruxsat bermaydi",depositBad:"Summa, stavka, muddat va sanani tekshiring",depositRemove:"Omonatni yopish",depositRemoveAsk:"Omonat yopilsinmi? Hisoblangan summa mavjud balansga qaytariladi.",depositCount:"Omonat",depositTermsNote:"Hisob taxminiy. Bankning haqiqiy shartlari va soliqlar farq qilishi mumkin.",depositNoBank:"Bank va omonat nomini kiriting", settings:"Sozlamalar",language:"Til",currency:"Ko‘rsatish valyutasi",rates:"UZS ga nisbatan kurslar",ratesBtn:"Kursni yangilash (O‘zR MB)",ratesOk:"Kurs yangilandi",ratesFail:"Yangilab bo‘lmadi. Qo‘lda kiritish mumkin.",ratesAt:"Yangilangan: {t}",ratesManual:"Kurs yangilanmagan — qo‘lda kiritilgan",
+ depositsTitle:"Omonatlar",depositAdd:"Omonat qo‘shish",depositBank:"Bank / tashkilot",depositName:"Omonat nomi",depositPrincipal:"Boshlang‘ich summa",depositRate:"Yillik stavka, %",depositTerm:"Muddat, oy",depositStart:"Ochilgan sana",depositFrequency:"Foiz to‘lovi",depositDaily:"Har kuni",depositMonthly:"Har oy",depositEnd:"Muddat oxirida",depositCapitalized:"Foiz kapitalizatsiyasi",depositAllowTopups:"To‘ldirishga ruxsat",depositTopup:"Omonatni to‘ldirish",depositTopupAmount:"To‘ldirish summasi",depositValue:"Joriy summa (taxminiy)",depositProfit:"Kutilayotgan foyda",depositMaturity:"Tugash sanasi",depositEmpty:"Hozircha omonat yo‘q.",depositSaved:"Omonat qo‘shildi",depositTopupSaved:"To‘ldirish qo‘shildi",depositTopups:"To‘ldirishlar",depositNoTopups:"Omonat shartlari to‘ldirishga ruxsat bermaydi",depositBad:"Summa, stavka, muddat va sanani tekshiring",depositRemove:"Omonatni yopish",depositRemoveAsk:"Omonat yopilsinmi? Hisoblangan summa mavjud balansga qaytariladi.",depositCount:"Omonat",depositTermsNote:"Hisob taxminiy. Bankning haqiqiy shartlari va soliqlar farq qilishi mumkin.",depositNoBank:"Bank va omonat nomini kiriting", settings:"Sozlamalar",theme:"Mavzu",themeLight:"Yorug‘ mavzu",themeDark:"Qorong‘i mavzu",language:"Til",currency:"Ko‘rsatish valyutasi",rates:"UZS ga nisbatan kurslar",ratesBtn:"Kursni yangilash (O‘zR MB)",ratesOk:"Kurs yangilandi",ratesFail:"Yangilab bo‘lmadi. Qo‘lda kiritish mumkin.",ratesAt:"Yangilangan: {t}",ratesManual:"Kurs yangilanmagan — qo‘lda kiritilgan",
  data:"Ma’lumotlar",export:"Zaxira nusxani nusxalash",import:"Nusxadan tiklash",importHint:"Zaxira nusxa matnini qo‘ying:",csv:"Jadvalni nusxalash (CSV)",copied:"Nusxalandi",restored:"Tiklandi",badBackup:"Nusxani o‘qib bo‘lmadi",
  wipe:"Barcha ma’lumotlarimni o‘chirish",wipeAsk:"Barcha amallar, maqsadlar, qarzlar, omonatlar, limitlar va muntazam to‘lovlar o‘chirilsinmi? Buni qaytarib bo‘lmaydi.",
- privacy:"Ma’lumotlar faqat sizning qurilmangizda saqlanadi. PulPilot parol, PIN-kod va karta ma’lumotlarini so‘ramaydi.",
+ privacy:"Ma’lumotlar faqat sizning qurilmangizda saqlanadi. Finly parol, PIN-kod va karta ma’lumotlarini so‘ramaydi.",
  tBudWarn:"«{c}» limiti deyarli tugadi ({p}%).",tBudOver:"«{c}» limiti oshib ketdi ({p}%).",tUp:"Xarajat o‘tgan oyga nisbatan {p}% oshdi.",tDown:"Xarajat o‘tgan oyga nisbatan {p}% kamaydi. Ajoyib!",tTop:"Eng ko‘p «{c}» ga ketmoqda: xarajatning {p}%.",tNoToday:"Bugun hali yozuv yo‘q. Tez-tez kiritsangiz, prognoz aniqroq bo‘ladi.",
  wd:["Yak","Dush","Sesh","Chor","Pay","Jum","Shan"],ms:["yan","fev","mar","apr","may","iyn","iyl","avg","sen","okt","noy","dek"],chHint:"👆 Grafik bo‘ylab barmoq yurgizing",chTotal:"Jami",chAvg:"o‘rtacha",chPeak:"eng yuqori",opsN:"amallar: {n}",noOps:"amallar yo‘q",planned:"rejalashtirilgan",future:"oldinda",fcTag:"prognoz",dayChange:"kun davomida",vsAvg:"o‘rtachaga nisbatan {p}",startMonth:"Oy boshi",lgBars:"Kunlik xarajat",lgAvg:"O‘rtacha",lgFact:"Fakt",lgProj:"Prognoz",lgBal:"Kun oxiridagi balans",dayOps:"Kun amallari",topCat:"eng ko‘p: {c}",avgShort:"o‘rt.",todayTag:"bugun",fcDay:"oddiy xarajat ≈ {x}",tapDay:"Amallarni ko‘rish uchun kunni bosing",months:["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"],
  cats:{food:"Oziq-ovqat",transport:"Transport",home:"Uy",health:"Salomatlik",fun:"Ko‘ngilochar",shopping:"Xaridlar",education:"Ta’lim",other:"Boshqa",salary:"Maosh",side:"Qo‘shimcha ish",gift:"Sovg‘a",regular:"Muntazam",goal:"Jamg‘arma"}},
@@ -193,10 +232,10 @@ en:{home:"Home",hist:"History",stats:"Analytics",goals:"Goals",more:"More",
  gDeposit:"Add funds",gWithdraw:"Withdraw",gSaved:"Saved",gPct:"{p}% of goal",gNeed:"Save ≈ {x} per month",gEta:"At the current pace ≈ {n} mo.",gDone:"Goal reached 🎉",gNoPace:"Add funds to see an estimate",
  gAmt:"Amount",gNoFunds:"Not enough available funds",gNoSaved:"The goal doesn't hold that much",gDelAsk:"Delete this goal? Saved funds return to your balance.",gMoved:"Done",
  regular:"Regular payments",regInfo:"They post automatically on the right day each month and feed the forecast.",regName:"Name (e.g. Rent)",regDay:"Day of month (1–31)",regAdd:"Add",regEmpty:"No regular payments yet.",dayN:"on day {d}",
- depositsTitle:"Deposits",depositAdd:"Add deposit",depositBank:"Bank / provider",depositName:"Deposit name",depositPrincipal:"Initial amount",depositRate:"Annual interest rate, %",depositTerm:"Term, months",depositStart:"Opening date",depositFrequency:"Interest payout",depositDaily:"Daily",depositMonthly:"Monthly",depositEnd:"At maturity",depositCapitalized:"Interest capitalization",depositAllowTopups:"Allow top-ups",depositTopup:"Top up deposit",depositTopupAmount:"Top-up amount",depositValue:"Current value (estimate)",depositProfit:"Estimated interest",depositMaturity:"Maturity date",depositEmpty:"No deposits yet.",depositSaved:"Deposit added",depositTopupSaved:"Top-up added",depositTopups:"Top-ups",depositNoTopups:"This deposit does not allow top-ups",depositBad:"Check amount, rate, term and date",depositRemove:"Close deposit",depositRemoveAsk:"Close this deposit? Its estimated value will be returned to your available balance.",depositCount:"Deposits",depositTermsNote:"Estimate only. Actual bank terms and taxes may differ.",depositNoBank:"Enter bank and deposit name", settings:"Settings",language:"Language",currency:"Display currency",rates:"Rates to UZS",ratesBtn:"Update rate (CBU)",ratesOk:"Rate updated",ratesFail:"Couldn't update. You can enter it manually.",ratesAt:"Updated: {t}",ratesManual:"Not updated — entered manually",
+ depositsTitle:"Deposits",depositAdd:"Add deposit",depositBank:"Bank / provider",depositName:"Deposit name",depositPrincipal:"Initial amount",depositRate:"Annual interest rate, %",depositTerm:"Term, months",depositStart:"Opening date",depositFrequency:"Interest payout",depositDaily:"Daily",depositMonthly:"Monthly",depositEnd:"At maturity",depositCapitalized:"Interest capitalization",depositAllowTopups:"Allow top-ups",depositTopup:"Top up deposit",depositTopupAmount:"Top-up amount",depositValue:"Current value (estimate)",depositProfit:"Estimated interest",depositMaturity:"Maturity date",depositEmpty:"No deposits yet.",depositSaved:"Deposit added",depositTopupSaved:"Top-up added",depositTopups:"Top-ups",depositNoTopups:"This deposit does not allow top-ups",depositBad:"Check amount, rate, term and date",depositRemove:"Close deposit",depositRemoveAsk:"Close this deposit? Its estimated value will be returned to your available balance.",depositCount:"Deposits",depositTermsNote:"Estimate only. Actual bank terms and taxes may differ.",depositNoBank:"Enter bank and deposit name", settings:"Settings",theme:"Appearance",themeLight:"Light theme",themeDark:"Dark theme",language:"Language",currency:"Display currency",rates:"Rates to UZS",ratesBtn:"Update rate (CBU)",ratesOk:"Rate updated",ratesFail:"Couldn't update. You can enter it manually.",ratesAt:"Updated: {t}",ratesManual:"Not updated — entered manually",
  data:"Data",export:"Copy backup",import:"Restore from backup",importHint:"Paste the backup text:",csv:"Copy table (CSV)",copied:"Copied",restored:"Restored",badBackup:"Couldn't read the backup",
  wipe:"Delete all my data",wipeAsk:"Delete all entries, goals, debts, deposits, limits and regular payments? This can't be undone.",
- privacy:"Data stays on your device. PulPilot never asks for passwords, PINs or card details.",
+ privacy:"Data stays on your device. Finly never asks for passwords, PINs or card details.",
  tBudWarn:"The “{c}” limit is almost used up ({p}%).",tBudOver:"The “{c}” limit is exceeded ({p}%).",tUp:"Spending is up {p}% vs last month.",tDown:"Spending is down {p}% vs last month. Nice!",tTop:"Most money goes to “{c}”: {p}% of spending.",tNoToday:"No entries today yet. The more regular your input, the better the forecast.",
  wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],ms:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],chHint:"👆 Slide your finger over the chart",chTotal:"Total",chAvg:"average",chPeak:"peak",opsN:"entries: {n}",noOps:"no entries",planned:"planned",future:"upcoming",fcTag:"forecast",dayChange:"for the day",vsAvg:"{p} vs average",startMonth:"Start of month",lgBars:"Daily spending",lgAvg:"Average",lgFact:"Actual",lgProj:"Forecast",lgBal:"End-of-day balance",dayOps:"Entries of the day",topCat:"mostly: {c}",avgShort:"avg",todayTag:"today",fcDay:"everyday spending ≈ {x}",tapDay:"Tap a day to see its entries",months:["January","February","March","April","May","June","July","August","September","October","November","December"],
  cats:{food:"Food",transport:"Transport",home:"Home",health:"Health",fun:"Fun",shopping:"Shopping",education:"Education",other:"Other",salary:"Salary",side:"Side income",gift:"Gift",regular:"Regular",goal:"Savings"}}
@@ -554,19 +593,38 @@ function saveQuickLine(){
 }
 function datePlusMonths(iso, months){ const d=new Date((iso||dstr(new Date()))+"T12:00:00"); const day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+months); const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(); d.setDate(Math.min(day,last)); return d; }
 function depositMaturity(d){ return datePlusMonths(d.start, d.term); }
+function dateOnlyUTC(value){
+ const p=String(value||"").slice(0,10).split("-").map(Number);
+ return Date.UTC(p[0]||1970,(p[1]||1)-1,p[2]||1);
+}
+function dayDiffUTC(a,b){ return Math.round((dateOnlyUTC(b)-dateOnlyUTC(a))/86400000); }
 function depositCalc(d, asOf=new Date()){
- const start=new Date(d.start+"T00:00:00"), maturity=depositMaturity(d); maturity.setHours(23,59,59,999);
- const end=new Date(Math.min(asOf.getTime(), maturity.getTime()));
- if(end<start) return {principal:0,value:0,profit:0,maturity};
- const tranches=[{amount:+d.amount,date:d.start},...(d.topups||[]).map(x=>({amount:+x.amount,date:x.date||d.start}))];
+ const maturity=depositMaturity(d), today=dstr(asOf);
+ const endDate=today<d.start?null:(today>dstr(maturity)?dstr(maturity):today);
+ if(!endDate) return {principal:0,value:0,profit:0,maturity};
+ const rate=Math.max(0,Number(d.rate)||0)/100;
+ const tranches=[{amount:Number(d.amount)||0,date:d.start},...(d.topups||[]).map(x=>({amount:Number(x.amount)||0,date:x.date||d.start}))];
  let principal=0,value=0;
  tranches.forEach(t=>{
-  const a=new Date(t.date+"T00:00:00"); if(a>end)return;
-  const days=Math.max(0,Math.floor((end-a)/86400000)); const r=Math.max(0,+d.rate||0)/100;
+  if(!t.date || t.date>endDate || !(t.amount>0)) return;
+  const elapsed=Math.max(0,dayDiffUTC(t.date,endDate));
+  // Show a one-day indicative accrual on the opening date, rather than zero.
+  const accrualDays=Math.max(1,elapsed);
   let v=t.amount;
-  if(d.capitalized && d.frequency==="daily") v*=Math.pow(1+r/365,days);
-  else if(d.capitalized && d.frequency==="monthly") { let months=(end.getFullYear()-a.getFullYear())*12+(end.getMonth()-a.getMonth()); let anchor=datePlusMonths(t.date,months); if(anchor>end)months--; anchor=datePlusMonths(t.date,months); const rem=Math.max(0,(end-anchor)/86400000); v*=Math.pow(1+r/12,months)*(1+r*rem/365); }
-  else v*=1+r*days/365;
+  if(d.capitalized && d.frequency==="daily"){
+    v*=Math.pow(1+rate/365,accrualDays);
+  } else if(d.capitalized && d.frequency==="monthly"){
+    let months=(Number(endDate.slice(0,4))-Number(t.date.slice(0,4)))*12+
+      (Number(endDate.slice(5,7))-Number(t.date.slice(5,7)));
+    let anniversary=datePlusMonths(t.date,months);
+    if(dstr(anniversary)>endDate){ months--; anniversary=datePlusMonths(t.date,months); }
+    months=Math.max(0,months);
+    const remainder=Math.max(0,dayDiffUTC(dstr(anniversary),endDate));
+    const residualDays=(months===0 && elapsed===0)?1:remainder;
+    v*=Math.pow(1+rate/12,months)*(1+rate*residualDays/365);
+  } else {
+    v*=1+rate*accrualDays/365;
+  }
   principal+=t.amount; value+=v;
  });
  return {principal,value,profit:Math.max(0,value-principal),maturity};
@@ -684,7 +742,7 @@ function viewMore(){
     <div class="card"><div class="seg"><button class="${recKind==="expense"?"on":""}" data-rk="expense">${L().expense}</button><button class="${recKind==="income"?"on":""}" data-rk="income">${L().income}</button></div>
     ${curSeg("rc", recCur)}<input id="rname" placeholder="${L().regName}" maxlength="60"><input id="ramt" inputmode="decimal" placeholder="${L().amount}"><input id="rday" inputmode="numeric" placeholder="${L().regDay}"><button class="btn" data-act="radd">${L().regAdd}</button></div>
     ${viewDeposits()}
-    <h2>${L().settings}</h2><div class="card"><div class="mut">${L().language}</div><div class="seg">${["ru","uz","en"].map(l => `<button class="${S.lang===l?"on":""}" data-lang="${l}">${{ru:"Русский",uz:"O‘zbekcha",en:"English"}[l]}</button>`).join("")}</div>
+    <h2>${L().settings}</h2><div class="card"><div class="mut">${L().theme}</div><div class="seg"><button class="${S.theme==="light"?"on":""}" data-theme="light">☀️ ${L().themeLight}</button><button class="${S.theme==="dark"?"on":""}" data-theme="dark">🌙 ${L().themeDark}</button></div><div class="mut">${L().language}</div><div class="seg">${["ru","uz","en"].map(l => `<button class="${S.lang===l?"on":""}" data-lang="${l}">${{ru:"Русский",uz:"O‘zbekcha",en:"English"}[l]}</button>`).join("")}</div>
     <div class="mut">${L().currency}</div>${curSeg("cur", S.cur)}
     <div class="mut" style="margin-top:4px">${L().rates}</div><div class="grid2"><div><input id="rUSD" inputmode="decimal" value="${S.rates.USD}"><span class="mut">1 USD</span></div><div><input id="rEUR" inputmode="decimal" value="${S.rates.EUR}"><span class="mut">1 EUR</span></div></div>
     <div class="mut" style="margin:4px 0 8px">${ts}</div><button class="btn sec sm" data-act="rates">${L().ratesBtn}</button></div>
@@ -693,7 +751,7 @@ function viewMore(){
     <div class="mut" style="margin:6px 4px 20px">${L().privacy}</div>`;
 }
 function render(quiet){
-  applyRecurring(); document.documentElement.lang = S.lang; CH = {}; chSeq = 0;
+  applyTheme(); applyRecurring(); document.documentElement.lang = S.lang; CH = {}; chSeq = 0;
   $("app").innerHTML = {home:viewHome, hist:viewHist, stats:viewStats, goals:viewGoals, more:viewMore, debts:viewDebts}[tab]();
   if (!quiet) { $("app").style.animation = "none"; void $("app").offsetWidth; $("app").style.animation = ""; } renderTabs();
 }
@@ -762,6 +820,7 @@ document.addEventListener("click", e => {
   if (d.rc) { recCur = d.rc; return render(); }
   if (d.cur) { S.cur = d.cur; save(); return render(); }
   if (d.lang) { S.lang = d.lang; save(); return render(); }
+  if (d.theme) { S.theme = d.theme === "dark" ? "dark" : "light"; save(); applyTheme(); return render(); }
   if (d.bc) { budCat = d.bc; return render(); }
   if (d.bdel) { S.bud = S.bud.filter(b => b.id !== +d.bdel); save(); return render(); }
   if (d.rdel) { S.rec = S.rec.filter(r => r.id !== +d.rdel); save(); return render(); }
