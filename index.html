@@ -109,17 +109,17 @@ const KEY = "pulpilot_v2", MAXA = 1e12, CURS = ["UZS","USD","EUR"], SYM = {USD:"
 const CE = ["food","transport","home","health","fun","shopping","education","other"], CI = ["salary","side","gift","other"];
 const ICON = {food:"🍽",transport:"🚕",home:"🏠",health:"💊",fun:"🎬",shopping:"🛍",education:"📚",other:"📦",salary:"💼",side:"🧩",gift:"🎁",regular:"🔁",goal:"💎"};
 const COL = {food:"#F59E0B",transport:"#06B6D4",home:"#6366F1",health:"#F43F5E",fun:"#A855F7",shopping:"#EC4899",education:"#3B82F6",other:"#94A3B8",regular:"#14B8A6",goal:"#4F46E5",salary:"#10B981",side:"#06B6D4",gift:"#F59E0B"};
-const fresh = () => ({v:3, lang:null, cur:"UZS", rates:{USD:12500, EUR:14500}, ratesTs:null, tx:[], goals:[], rec:[], bud:[], nid:1});
+const fresh = () => ({v:3, lang:null, cur:"UZS", rates:{USD:12500, EUR:14500}, ratesTs:null, tx:[], goals:[], rec:[], bud:[], debts:[], payday:1, nid:1});
 function migrate(o){
   const f = fresh(); o = Object.assign(f, o || {});
   if (!o.rates || !o.rates.USD || !o.rates.EUR) o.rates = f.rates;
   if (!CURS.includes(o.cur)) o.cur = "UZS";
-  ["tx","goals","rec","bud"].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
+  ["tx","goals","rec","bud","debts"].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
   o.tx.forEach(t => { t.cur = t.cur || "UZS"; t.cat = t.cat || "other"; t.kind = ["income","expense","save"].includes(t.kind) ? t.kind : "expense"; });
   o.goals.forEach(g => { g.cur = g.cur || "UZS"; g.saved = g.saved || 0; });
   o.rec.forEach(r => { r.cur = r.cur || "UZS"; });
   o.bud.forEach(b => { b.cur = b.cur || "UZS"; });
-  o.v = 3; return o;
+  o.payday=Math.max(1,Math.min(31,+o.payday||1));o.v = 4; return o;
 }
 let S = migrate((function(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } })());
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -128,7 +128,7 @@ const uid = () => S.nid++;
 /* ================= тексты ================= */
 const I = {
 ru:{home:"Главная",hist:"История",stats:"Аналитика",goals:"Цели",more:"Ещё",
- balance:"Общий баланс",avail:"Доступно",inGoals:"В целях",income:"Доход",expense:"Расход",incomes:"Доходы",expenses:"Расходы",net:"Итог",month:"За месяц",
+ balance:"Общий баланс",todaySpend:"Можно потратить сегодня",untilPayday:"До зарплаты",paydayDay:"День зарплаты",quickAdd:"Быстро добавить",quickHint:"Например: обед 45к · такси 25 минг · зарплата 3 млн",quickPlaceholder:"Обед 45к или зарплата 3 млн",quickSave:"Добавить",debtsTitle:"Долги и насия",debtAdd:"Добавить долг",debtPerson:"Кому / от кого",debtAmount:"Сумма",debtDue:"Дата возврата",debtOwed:"Мне должны",debtIOwe:"Я должен",debtSettle:"Отметить возвращённым",debtEmpty:"Долгов пока нет.",debtDone:"Долг закрыт",badQuick:"Не удалось распознать. Пример: обед 45к",avail:"Доступно",inGoals:"В целях",income:"Доход",expense:"Расход",incomes:"Доходы",expenses:"Расходы",net:"Итог",month:"За месяц",
  tips:"Подсказки",fcShort:"Прогноз на конец месяца",recent:"Последние операции",all:"Все",
  empty:"Пока пусто",emptyHint:"Нажми «+», чтобы добавить первую операцию.",
  search:"Поиск по заметке или категории",fAll:"Все",fInc:"Доходы",fExp:"Расходы",today:"Сегодня",yesterday:"Вчера",noRes:"Ничего не найдено",
@@ -152,7 +152,7 @@ ru:{home:"Главная",hist:"История",stats:"Аналитика",goals
  wd:["Вс","Пн","Вт","Ср","Чт","Пт","Сб"],ms:["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"],chHint:"👆 Проведи пальцем по графику",chTotal:"Всего",chAvg:"в среднем",chPeak:"пик",opsN:"операций: {n}",noOps:"операций нет",planned:"запланировано",future:"впереди",fcTag:"прогноз",dayChange:"за день",vsAvg:"{p} к среднему",startMonth:"Начало месяца",lgBars:"Расходы за день",lgAvg:"Среднее",lgFact:"Факт",lgProj:"Прогноз",lgBal:"Баланс на конец дня",dayOps:"Операции дня",topCat:"больше всего: {c}",avgShort:"ср.",todayTag:"сегодня",fcDay:"обычные траты ≈ {x}",tapDay:"Нажми на день, чтобы увидеть его операции",months:["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],
  cats:{food:"Еда",transport:"Транспорт",home:"Дом",health:"Здоровье",fun:"Развлечения",shopping:"Покупки",education:"Учёба",other:"Другое",salary:"Зарплата",side:"Подработка",gift:"Подарок",regular:"Регулярное",goal:"Накопления"}},
 uz:{home:"Asosiy",hist:"Tarix",stats:"Tahlil",goals:"Maqsadlar",more:"Yana",
- balance:"Umumiy balans",avail:"Mavjud",inGoals:"Maqsadlarda",income:"Daromad",expense:"Xarajat",incomes:"Daromad",expenses:"Xarajat",net:"Natija",month:"Oy bo‘yicha",
+ balance:"Umumiy balans",todaySpend:"Bugun qancha sarflash mumkin",untilPayday:"Maoshgacha",paydayDay:"Oylik kuni",quickAdd:"Tez qo‘shish",quickHint:"Masalan: tushlik 45k · taksi 25 ming · maosh 3 mln",quickPlaceholder:"Tushlik 45k yoki maosh 3 mln",quickSave:"Qo‘shish",debtsTitle:"Qarzlar va nasiyaga",debtAdd:"Qarz qo‘shish",debtPerson:"Kimga / kimdan",debtAmount:"Summa",debtDue:"Qaytarish sanasi",debtOwed:"Menga qarz",debtIOwe:"Men qarzman",debtSettle:"Qaytarildi deb belgilash",debtEmpty:"Hozircha qarz yo‘q.",debtDone:"Qarz yopildi",badQuick:"Yozuvni aniqlab bo‘lmadi. Masalan: tushlik 45k",avail:"Mavjud",inGoals:"Maqsadlarda",income:"Daromad",expense:"Xarajat",incomes:"Daromad",expenses:"Xarajat",net:"Natija",month:"Oy bo‘yicha",
  tips:"Maslahatlar",fcShort:"Oy oxiriga prognoz",recent:"So‘nggi amallar",all:"Hammasi",
  empty:"Hozircha bo‘sh",emptyHint:"Birinchi amalni qo‘shish uchun «+» ni bosing.",
  search:"Izoh yoki toifa bo‘yicha qidirish",fAll:"Hammasi",fInc:"Daromad",fExp:"Xarajat",today:"Bugun",yesterday:"Kecha",noRes:"Hech narsa topilmadi",
@@ -176,7 +176,7 @@ uz:{home:"Asosiy",hist:"Tarix",stats:"Tahlil",goals:"Maqsadlar",more:"Yana",
  wd:["Yak","Dush","Sesh","Chor","Pay","Jum","Shan"],ms:["yan","fev","mar","apr","may","iyn","iyl","avg","sen","okt","noy","dek"],chHint:"👆 Grafik bo‘ylab barmoq yurgizing",chTotal:"Jami",chAvg:"o‘rtacha",chPeak:"eng yuqori",opsN:"amallar: {n}",noOps:"amallar yo‘q",planned:"rejalashtirilgan",future:"oldinda",fcTag:"prognoz",dayChange:"kun davomida",vsAvg:"o‘rtachaga nisbatan {p}",startMonth:"Oy boshi",lgBars:"Kunlik xarajat",lgAvg:"O‘rtacha",lgFact:"Fakt",lgProj:"Prognoz",lgBal:"Kun oxiridagi balans",dayOps:"Kun amallari",topCat:"eng ko‘p: {c}",avgShort:"o‘rt.",todayTag:"bugun",fcDay:"oddiy xarajat ≈ {x}",tapDay:"Amallarni ko‘rish uchun kunni bosing",months:["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"],
  cats:{food:"Oziq-ovqat",transport:"Transport",home:"Uy",health:"Salomatlik",fun:"Ko‘ngilochar",shopping:"Xaridlar",education:"Ta’lim",other:"Boshqa",salary:"Maosh",side:"Qo‘shimcha ish",gift:"Sovg‘a",regular:"Muntazam",goal:"Jamg‘arma"}},
 en:{home:"Home",hist:"History",stats:"Analytics",goals:"Goals",more:"More",
- balance:"Total balance",avail:"Available",inGoals:"In goals",income:"Income",expense:"Expense",incomes:"Income",expenses:"Expenses",net:"Net",month:"This month",
+ balance:"Total balance",todaySpend:"Safe to spend today",untilPayday:"Until payday",paydayDay:"Payday of month",quickAdd:"Quick add",quickHint:"For example: lunch 45k · taxi 25 ming · salary 3 mln",quickPlaceholder:"Lunch 45k or salary 3 mln",quickSave:"Add",debtsTitle:"Debts",debtAdd:"Add debt",debtPerson:"Person",debtAmount:"Amount",debtDue:"Due date",debtOwed:"Owed to me",debtIOwe:"I owe",debtSettle:"Mark as repaid",debtEmpty:"No debts yet.",debtDone:"Debt closed",badQuick:"Could not parse. Example: lunch 45k",avail:"Available",inGoals:"In goals",income:"Income",expense:"Expense",incomes:"Income",expenses:"Expenses",net:"Net",month:"This month",
  tips:"Insights",fcShort:"End-of-month forecast",recent:"Recent transactions",all:"All",
  empty:"Nothing here yet",emptyHint:"Tap “+” to add your first entry.",
  search:"Search by note or category",fAll:"All",fInc:"Income",fExp:"Expenses",today:"Today",yesterday:"Yesterday",noRes:"Nothing found",
@@ -414,6 +414,49 @@ function txRow(t, withDate){
   return `<button class="tx" data-tx="${t.id}"><div class="tile-ic" style="background:${col}1F">${ICON[t.cat]||"📦"}</div><div class="mid"><div><b>${esc(cn(t.cat))}</b></div><div class="mut">${sub2}</div></div>
     <div class="right num"><b class="${cls}" style="color:${cls?"":"var(--a)"}">${sgn}${t.cur === "UZS" ? num(Math.abs(t.amount), "UZS") : money(Math.abs(t.amount), t.cur)}</b>${t.cur !== S.cur && t.kind !== "save" ? `<div class="mut">≈ ${money(tv(t))}</div>` : ""}</div></button>`;
 }
+
+function paydayInfo(){
+ const now=new Date(),day=Math.max(1,Math.min(31,+S.payday||1));
+ let target=new Date(now.getFullYear(),now.getMonth(),Math.min(day,dimOf(mkey())));
+ target.setHours(0,0,0,0);
+ if(target<=new Date(now.getFullYear(),now.getMonth(),now.getDate())) target=new Date(now.getFullYear(),now.getMonth()+1,Math.min(day,dimOf(mkey(1))));
+ const days=Math.max(1,Math.ceil((target-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000));
+ let upcoming=0;
+ S.rec.filter(r=>r.kind==="expense").forEach(r=>{
+  let d=new Date(now.getFullYear(),now.getMonth(),Math.min(r.day,dimOf(mkey())));
+  if(d<=new Date(now.getFullYear(),now.getMonth(),now.getDate())) d=new Date(now.getFullYear(),now.getMonth()+1,Math.min(r.day,dimOf(mkey(1))));
+  if(d<target) upcoming+=cv(r.amount,r.cur,S.cur);
+ });
+ return {days,target,upcoming,daily:Math.max(0,(balance()-upcoming)/days)};
+}
+function parseQuickLine(raw){
+ const s=String(raw||"").trim().toLowerCase();
+ const m=s.match(/(\\d+(?:[.,]\\d+)?)\\s*(млн|миллион(?:а|ов)?|million|mln|минг|тыс(?:яч)?|тыщ|к|k)?/i);
+ if(!m)return null;
+ let amount=parseFloat(m[1].replace(",",".")),unit=(m[2]||"").toLowerCase();
+ if(["млн","миллион","миллиона","миллионов","million","mln"].includes(unit))amount*=1000000;
+ else if(["минг","тыс","тысяча","тысячи","тысяч","тыщ","к","k"].includes(unit))amount*=1000;
+ if(!isFinite(amount)||amount<=0||amount>MAXA)return null;
+ const note=s.replace(m[0],"").replace(/[—–-]/g," ").trim()||"Быстрая запись";
+ const income=/(зарплат|маош|salary|доход|поступил|получил)/i.test(note);
+ let cat=income?"salary":"other";
+ if(!income){
+  if(/(обед|еда|завтрак|ужин|тушлик|овқат|food)/i.test(note))cat="food";
+  else if(/(такси|метро|автобус|бензин|транспорт|transport)/i.test(note))cat="transport";
+  else if(/(дом|аренда|коммунал|свет|газ|вода|уй)/i.test(note))cat="home";
+  else if(/(покуп|магазин|shopping|харид)/i.test(note))cat="shopping";
+ }
+ return {kind:income?"income":"expense",amount,cur:"UZS",cat,note};
+}
+function viewDebts(){
+ const items=S.debts.slice().sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")).map(d=>`<div class="card"><div class="row"><b>${esc(d.person)}</b><span class="num ${d.type==="owed"?"pos":"neg"}">${d.type==="owed"?"+":"−"}${money(d.amount,d.cur)}</span></div><div class="mut">${d.type==="owed"?L().debtOwed:L().debtIOwe}${d.due?" · "+esc(d.due):""}</div><button class="btn sec sm" style="margin-top:9px" data-debtsettle="${d.id}">${L().debtSettle}</button></div>`).join("");
+ return `<h2>${L().debtsTitle}</h2>${items||`<div class="card empty">${L().debtEmpty}</div>`}<button class="btn" data-act="debtadd">＋ ${L().debtAdd}</button>`;
+}
+let debtDraft={type:"owed",cur:"UZS"};
+function openDebtAdd(){ debtDraft={type:"owed",cur:"UZS",person:"",amount:"",due:""}; drawDebtAdd(); }
+function drawDebtAdd(){
+ sheet(`<div class="row"><b style="font-size:18px">${L().debtAdd}</b><button class="x" data-act="close">✕</button></div><div class="seg"><button class="${debtDraft.type==="owed"?"on":""}" data-debttype="owed">${L().debtOwed}</button><button class="${debtDraft.type==="owe"?"on":""}" data-debttype="owe">${L().debtIOwe}</button></div><input id="debtperson" maxlength="60" placeholder="${L().debtPerson}" value="${esc(debtDraft.person)}">${curSeg("debtcur",debtDraft.cur)}<input id="debtamount" inputmode="decimal" placeholder="${L().debtAmount}" value="${esc(debtDraft.amount)}"><input id="debtdate" type="date" value="${debtDraft.due}"><button class="btn" data-act="debtSave">${L().save}</button>`);
+}
 function viewHome(){
   const mk = mkey(), m = totals(mk), bal = balance(), ing = goalsTotal(), pts = dynPoints(mk), other = S.cur === "UZS" ? "USD" : "UZS", f = forecast();
   const tips = insights(), recent = S.tx.slice().sort((a,b) => b.ts.localeCompare(a.ts) || b.id-a.id).slice(0,5);
@@ -422,7 +465,9 @@ function viewHome(){
     <div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap"><span class="pill">▲ ${money(m.income)}</span><span class="pill">▼ ${money(m.expense)}</span></div></div>
     <div class="grid2"><div class="card" style="margin:0"><div class="mut">${L().avail}</div><b class="num" style="font-size:17px">${money(bal)}</b></div>
     <div class="card" style="margin:0"><div class="mut">${L().inGoals}</div><b class="num" style="font-size:17px">${money(ing)}</b></div></div>
-    <div class="grid2" style="margin-top:12px"><button class="btn sec" data-act="new-income">＋ ${L().income}</button><button class="btn sec" data-act="new-expense">－ ${L().expense}</button></div>`;
+    <div class="grid2" style="margin-top:12px"><button class="btn sec" data-act="new-income">＋ ${L().income}</button><button class="btn sec" data-act="new-expense">－ ${L().expense}</button></div>
+    <h2>${L().todaySpend}</h2><div class="card"><div class="big num" style="font-size:27px;color:var(--a)">${money(paydayInfo().daily)}</div><div class="mut">${L().untilPayday}: ${paydayInfo().days} ${S.lang==="ru"?"дн.":S.lang==="uz"?"kun":"days"} · ${L().paydayDay}: ${S.payday}</div><div class="mut">${S.lang==="ru"?"Учитывает будущие регулярные расходы. Это ориентир, не гарантия.":S.lang==="uz"?"Kelgusi muntazam xarajatlar hisobga olinadi. Bu taxminiy ko‘rsatkich.":"Upcoming regular expenses are included. This is an estimate, not a guarantee."}</div></div>
+    <h2>${L().quickAdd}</h2><div class="card"><input id="quickline" placeholder="${L().quickPlaceholder}" maxlength="100"><div class="mut">${L().quickHint}</div><button class="btn" data-act="quickSave">${L().quickSave}</button></div>`;
   if (tips.length) h += `<h2>${L().tips}</h2>` + tips.map(t => `<div class="tip ${t[0]}"><span>${t[1]}</span><span>${esc(t[2])}</span></div>`).join("");
   if (f.has) h += `<h2>${L().fcShort}</h2><button class="card tx" style="display:block;width:100%;text-align:left" data-go="fc"><div class="row"><div class="big num ${f.estimate<0?"neg":""}" style="font-size:24px;font-weight:800">≈ ${money(f.estimate)}</div><span class="mut">→</span></div>${lineSvg(dynPoints(mk), f.path, f.D, {h:80})}</button>`;
   h += `<h2>${L().recent}</h2><div class="card">` + (recent.length ? recent.map(t => txRow(t, true)).join("") : `<div class="empty"><b>🪙</b>${L().empty}<div class="mut">${L().emptyHint}</div></div>`) + `</div>`;
@@ -504,7 +549,7 @@ function viewMore(){
   const rec = S.rec.map(r => `<div class="tx"><div class="tile-ic" style="background:${r.kind==="income"?"#10B9811F":"#F43F5E1F"}">${r.kind==="income"?"➕":"➖"}</div><div class="mid"><div><b>${esc(r.name)}</b></div><div class="mut">${T("dayN",{d:r.day})}</div></div>
     <b class="num ${r.kind==="income"?"pos":"neg"}">${money(r.amount, r.cur)}</b><button class="x" data-rdel="${r.id}">×</button></div>`).join("");
   const ts = S.ratesTs ? T("ratesAt", {t:new Date(S.ratesTs).toLocaleString(S.lang === "uz" ? "uz" : S.lang === "en" ? "en-GB" : "ru-RU")}) : L().ratesManual;
-  return `<h2 style="margin-top:6px">${L().regular}</h2><div class="mut" style="margin-bottom:8px">${L().regInfo}</div><div class="card">${rec || `<div class="mut">${L().regEmpty}</div>`}</div>
+  return `<h2 style="margin-top:6px">${L().debtsTitle}</h2><div class="card"><button class="btn sec" data-tab="debts">${L().debtsTitle} · ${S.debts.length}</button></div><h2>${L().paydayDay}</h2><div class="card"><input id="payday" type="number" min="1" max="31" value="${S.payday||1}"><div class="mut">${S.lang==="ru"?"День месяца, когда обычно приходит зарплата.":"Set the day of the month when you usually get paid."}</div></div><h2>${L().regular}</h2><div class="mut" style="margin-bottom:8px">${L().regInfo}</div><div class="card">${rec || `<div class="mut">${L().regEmpty}</div>`}</div>
     <div class="card"><div class="seg"><button class="${recKind==="expense"?"on":""}" data-rk="expense">${L().expense}</button><button class="${recKind==="income"?"on":""}" data-rk="income">${L().income}</button></div>
     ${curSeg("rc", recCur)}<input id="rname" placeholder="${L().regName}" maxlength="60"><input id="ramt" inputmode="decimal" placeholder="${L().amount}"><input id="rday" inputmode="numeric" placeholder="${L().regDay}"><button class="btn" data-act="radd">${L().regAdd}</button></div>
     <h2>${L().settings}</h2><div class="card"><div class="mut">${L().language}</div><div class="seg">${["ru","uz","en"].map(l => `<button class="${S.lang===l?"on":""}" data-lang="${l}">${{ru:"Русский",uz:"O‘zbekcha",en:"English"}[l]}</button>`).join("")}</div>
@@ -517,7 +562,7 @@ function viewMore(){
 }
 function render(quiet){
   applyRecurring(); document.documentElement.lang = S.lang; CH = {}; chSeq = 0;
-  $("app").innerHTML = {home:viewHome, hist:viewHist, stats:viewStats, goals:viewGoals, more:viewMore}[tab]();
+  $("app").innerHTML = {home:viewHome, hist:viewHist, stats:viewStats, goals:viewGoals, more:viewMore, debts:viewDebts}[tab]();
   if (!quiet) { $("app").style.animation = "none"; void $("app").offsetWidth; $("app").style.animation = ""; } renderTabs();
 }
 
@@ -561,6 +606,8 @@ document.addEventListener("click", e => {
   const el = e.target.closest("button"); if (!el) { if (e.target.id === "bg") closeModal(); return; }
   const d = el.dataset;
   if (d.tab) { tab = d.tab; closeModal(); render(); window.scrollTo(0,0); return; }
+  if (d.debttype || d.debtcur) { debtDraft.person=$("debtperson").value;debtDraft.amount=$("debtamount").value;debtDraft.due=$("debtdate").value;if(d.debttype)debtDraft.type=d.debttype;if(d.debtcur)debtDraft.cur=d.debtcur;return drawDebtAdd(); }
+  if (d.debtsettle) { const x=S.debts.find(v=>v.id===+d.debtsettle); if(x&&confirm(L().debtSettle+"?")){S.tx.push({id:uid(),kind:x.type==="owed"?"income":"expense",amount:x.amount,cur:x.cur,cat:x.type==="owed"?"side":"other",note:(x.type==="owed"?"Возврат долга: ":"Погашение долга: ")+x.person,ts:isoNow()});S.debts=S.debts.filter(v=>v.id!==x.id);save();toast(L().debtDone);render();} return; }
   if (d.go) { tab = "stats"; sub = d.go; render(); return; }
   if (d.sub) { sub = d.sub; return render(); }
   if (d.off) { off = Math.min(0, off + (+d.off)); dsel = null; return render(); }
@@ -584,6 +631,9 @@ document.addEventListener("click", e => {
     if (g.saved > 0) S.tx.push({id:uid(), kind:"save", amount:-g.saved, cur:g.cur, cat:"goal", gid:g.id, ts:isoNow()});
     S.goals = S.goals.filter(x => x.id !== g.id); save(); return render(); }
   switch (d.act) {
+    case "debtadd": return openDebtAdd();
+    case "debtSave": { const person=$("debtperson").value.trim(),amount=parseAmount($("debtamount").value),due=$("debtdate").value;if(!person||amount===null)return toast(L().badAmount);S.debts.push({id:uid(),person,amount,cur:debtDraft.cur,type:debtDraft.type,due:due||null});save();closeModal();return render(); }
+    case "quickSave": { const parsed=parseQuickLine($("quickline").value);if(!parsed)return toast(L().badQuick);S.tx.push(Object.assign({id:uid(),ts:isoNow()},parsed));save();haptic();toast(L().saved);return render(); }
     case "new": return openAdd("expense");
     case "new-income": return openAdd("income");
     case "new-expense": return openAdd("expense");
@@ -638,6 +688,7 @@ document.addEventListener("pointerup", chEnd); document.addEventListener("pointe
 function copy(txt){ (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(L().copied)).catch(() => { try { prompt("", txt); } catch (e) {} }); }
 document.addEventListener("input", e => { if (e.target.id === "hq") { hq = e.target.value; $("hlist").innerHTML = histList(); } });
 document.addEventListener("change", e => { const id = e.target.id;
+  if (id === "payday") { const v=parseInt(e.target.value,10);if(v>=1&&v<=31){S.payday=v;save();}else e.target.value=S.payday||1; }
   if (id === "rUSD" || id === "rEUR") { const v = parseAmount(e.target.value); if (v) { S.rates[id.slice(1)] = v; S.ratesTs = null; save(); } else e.target.value = S.rates[id.slice(1)]; } });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && document.activeElement && document.activeElement.id === "a_amt") { e.preventDefault(); const b = document.querySelector("[data-act=saveTx]"); if (b) b.click(); } });
 async function refreshRates(manual){
