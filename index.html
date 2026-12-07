@@ -77,6 +77,18 @@ input:focus,select:focus{border-color:var(--b);box-shadow:0 0 0 3px rgba(37,99,2
 svg{display:block;max-width:100%}.legend{flex:1;min-width:0}.legend div{display:flex;align-items:center;gap:7px;font-size:13px;padding:3px 0}.legend i{width:10px;height:10px;border-radius:3px;flex:none}
 .empty{text-align:center;color:var(--mut);padding:22px 10px}.empty b{display:block;font-size:34px;margin-bottom:6px}
 .dayh{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--mut);margin:14px 4px 4px}
+
+.chart .ro{background:var(--soft);border-radius:14px;padding:10px 12px;margin-bottom:8px;min-height:62px;border:1px solid transparent}
+.chart .r1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.chart .r1 b{font-size:14px}.chart .r1 .num{font-size:16px;font-weight:800;color:var(--a)}
+.chart .r2{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.35}
+.cv{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--mut);margin-top:6px}.lg span{display:inline-flex;align-items:center;gap:5px}
+.lg i{display:inline-block;width:12px;height:8px;border-radius:2px;background:linear-gradient(#4F46E5,#06B6D4)}
+.lg i.d{height:0;width:14px;border-top:2px dashed #F59E0B;background:none;border-radius:0}.lg i.p{height:0;width:14px;border-top:2.5px dashed #06B6D4;background:none;border-radius:0}.lg i.f{height:3px;width:14px;background:#4F46E5}
+.dl{margin-top:10px;border-top:1px dashed var(--line);padding-top:6px}.dl .mut{padding:6px 2px}
+.lrow{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:5px 6px;border-radius:11px;font:inherit;color:inherit;text-align:left;font-size:13px}
+.lrow.on{background:var(--soft)}.lrow i{width:10px;height:10px;border-radius:3px;flex:none}.lrow .ln{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .rr{text-align:right;line-height:1.15}.lrow .rr small{display:block;color:var(--mut);font-size:10px}
 </style>
 </head>
 <body>
@@ -137,7 +149,7 @@ ru:{home:"Главная",hist:"История",stats:"Аналитика",goals
  wipe:"Удалить все мои данные",wipeAsk:"Удалить все операции, цели, лимиты и регулярные платежи? Это нельзя отменить.",
  privacy:"Данные хранятся только на твоём устройстве. PulPilot не просит пароли, PIN-коды и данные карт.",
  tBudWarn:"Лимит «{c}» почти исчерпан ({p}%).",tBudOver:"Лимит «{c}» превышен ({p}%).",tUp:"Расходы выросли на {p}% к прошлому месяцу.",tDown:"Расходы снизились на {p}% к прошлому месяцу. Отлично!",tTop:"Больше всего уходит на «{c}»: {p}% расходов.",tNoToday:"Сегодня ещё нет записей. Чем регулярнее ввод, тем точнее прогноз.",
- months:["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],
+ wd:["Вс","Пн","Вт","Ср","Чт","Пт","Сб"],ms:["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"],chHint:"👆 Проведи пальцем по графику",chTotal:"Всего",chAvg:"в среднем",chPeak:"пик",opsN:"операций: {n}",noOps:"операций нет",planned:"запланировано",future:"впереди",fcTag:"прогноз",dayChange:"за день",vsAvg:"{p} к среднему",startMonth:"Начало месяца",lgBars:"Расходы за день",lgAvg:"Среднее",lgFact:"Факт",lgProj:"Прогноз",lgBal:"Баланс на конец дня",dayOps:"Операции дня",topCat:"больше всего: {c}",avgShort:"ср.",todayTag:"сегодня",fcDay:"обычные траты ≈ {x}",tapDay:"Нажми на день, чтобы увидеть его операции",months:["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],
  cats:{food:"Еда",transport:"Транспорт",home:"Дом",health:"Здоровье",fun:"Развлечения",shopping:"Покупки",education:"Учёба",other:"Другое",salary:"Зарплата",side:"Подработка",gift:"Подарок",regular:"Регулярное",goal:"Накопления"}},
 uz:{home:"Asosiy",hist:"Tarix",stats:"Tahlil",goals:"Maqsadlar",more:"Yana",
  balance:"Umumiy balans",avail:"Mavjud",inGoals:"Maqsadlarda",income:"Daromad",expense:"Xarajat",incomes:"Daromad",expenses:"Xarajat",net:"Natija",month:"Oy bo‘yicha",
@@ -161,7 +173,7 @@ uz:{home:"Asosiy",hist:"Tarix",stats:"Tahlil",goals:"Maqsadlar",more:"Yana",
  wipe:"Barcha ma’lumotlarimni o‘chirish",wipeAsk:"Barcha amallar, maqsadlar, limitlar va muntazam to‘lovlar o‘chirilsinmi? Buni qaytarib bo‘lmaydi.",
  privacy:"Ma’lumotlar faqat sizning qurilmangizda saqlanadi. PulPilot parol, PIN-kod va karta ma’lumotlarini so‘ramaydi.",
  tBudWarn:"«{c}» limiti deyarli tugadi ({p}%).",tBudOver:"«{c}» limiti oshib ketdi ({p}%).",tUp:"Xarajat o‘tgan oyga nisbatan {p}% oshdi.",tDown:"Xarajat o‘tgan oyga nisbatan {p}% kamaydi. Ajoyib!",tTop:"Eng ko‘p «{c}» ga ketmoqda: xarajatning {p}%.",tNoToday:"Bugun hali yozuv yo‘q. Tez-tez kiritsangiz, prognoz aniqroq bo‘ladi.",
- months:["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"],
+ wd:["Yak","Dush","Sesh","Chor","Pay","Jum","Shan"],ms:["yan","fev","mar","apr","may","iyn","iyl","avg","sen","okt","noy","dek"],chHint:"👆 Grafik bo‘ylab barmoq yurgizing",chTotal:"Jami",chAvg:"o‘rtacha",chPeak:"eng yuqori",opsN:"amallar: {n}",noOps:"amallar yo‘q",planned:"rejalashtirilgan",future:"oldinda",fcTag:"prognoz",dayChange:"kun davomida",vsAvg:"o‘rtachaga nisbatan {p}",startMonth:"Oy boshi",lgBars:"Kunlik xarajat",lgAvg:"O‘rtacha",lgFact:"Fakt",lgProj:"Prognoz",lgBal:"Kun oxiridagi balans",dayOps:"Kun amallari",topCat:"eng ko‘p: {c}",avgShort:"o‘rt.",todayTag:"bugun",fcDay:"oddiy xarajat ≈ {x}",tapDay:"Amallarni ko‘rish uchun kunni bosing",months:["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"],
  cats:{food:"Oziq-ovqat",transport:"Transport",home:"Uy",health:"Salomatlik",fun:"Ko‘ngilochar",shopping:"Xaridlar",education:"Ta’lim",other:"Boshqa",salary:"Maosh",side:"Qo‘shimcha ish",gift:"Sovg‘a",regular:"Muntazam",goal:"Jamg‘arma"}},
 en:{home:"Home",hist:"History",stats:"Analytics",goals:"Goals",more:"More",
  balance:"Total balance",avail:"Available",inGoals:"In goals",income:"Income",expense:"Expense",incomes:"Income",expenses:"Expenses",net:"Net",month:"This month",
@@ -185,7 +197,7 @@ en:{home:"Home",hist:"History",stats:"Analytics",goals:"Goals",more:"More",
  wipe:"Delete all my data",wipeAsk:"Delete all entries, goals, limits and regular payments? This can't be undone.",
  privacy:"Data stays on your device. PulPilot never asks for passwords, PINs or card details.",
  tBudWarn:"The “{c}” limit is almost used up ({p}%).",tBudOver:"The “{c}” limit is exceeded ({p}%).",tUp:"Spending is up {p}% vs last month.",tDown:"Spending is down {p}% vs last month. Nice!",tTop:"Most money goes to “{c}”: {p}% of spending.",tNoToday:"No entries today yet. The more regular your input, the better the forecast.",
- months:["January","February","March","April","May","June","July","August","September","October","November","December"],
+ wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],ms:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],chHint:"👆 Slide your finger over the chart",chTotal:"Total",chAvg:"average",chPeak:"peak",opsN:"entries: {n}",noOps:"no entries",planned:"planned",future:"upcoming",fcTag:"forecast",dayChange:"for the day",vsAvg:"{p} vs average",startMonth:"Start of month",lgBars:"Daily spending",lgAvg:"Average",lgFact:"Actual",lgProj:"Forecast",lgBal:"End-of-day balance",dayOps:"Entries of the day",topCat:"mostly: {c}",avgShort:"avg",todayTag:"today",fcDay:"everyday spending ≈ {x}",tapDay:"Tap a day to see its entries",months:["January","February","March","April","May","June","July","August","September","October","November","December"],
  cats:{food:"Food",transport:"Transport",home:"Home",health:"Health",fun:"Fun",shopping:"Shopping",education:"Education",other:"Other",salary:"Salary",side:"Side income",gift:"Gift",regular:"Regular",goal:"Savings"}}
 };
 if (!S.lang) { const c = ((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || "ru").slice(0,2); S.lang = I[c] ? c : "ru"; }
@@ -204,7 +216,7 @@ const dimOf = mk => new Date(+mk.slice(0,4), +mk.slice(5,7), 0).getDate();
 const mlabel = mk => L().months[+mk.slice(5,7)-1] + " " + mk.slice(0,4);
 function parseAmount(s){ const v = parseFloat(String(s).replace(/[\s\u00a0]/g,"").replace(",",".")); return isFinite(v) && v > 0 && v <= MAXA ? v : null; }
 function toast(t){ const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 1700); }
-function haptic(k){ try { tg.HapticFeedback.notificationOccurred(k || "success"); } catch (e) {} }
+function haptic(k){ try { if (k === "light") tg.HapticFeedback.selectionChanged(); else tg.HapticFeedback.notificationOccurred(k || "success"); } catch (e) {} }
 const R = c => c === "UZS" ? 1 : S.rates[c];
 const cv = (a, from, to) => { to = to || S.cur; return from === to ? a : a * R(from) / R(to); };
 function num(a, cur){
@@ -277,18 +289,13 @@ function goalInfo(g){
 
 /* ================= SVG-графики ================= */
 const GRAD = '<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4F46E5"/><stop offset="1" stop-color="#06B6D4"/></linearGradient></defs>';
-function donut(items, total){
-  const r = 44, C = 2*Math.PI*r; let off = 0;
-  return `<svg viewBox="0 0 120 120" width="140" height="140"><g transform="rotate(-90 60 60)"><circle r="${r}" cx="60" cy="60" fill="none" stroke="#EEF1F9" stroke-width="15"/>` +
-    items.map(([c,v]) => { const len = v/total*C, s = `<circle r="${r}" cx="60" cy="60" fill="none" stroke="${COL[c]||"#94A3B8"}" stroke-width="15" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}"/>`; off += len; return s; }).join("") +
-    `</g><text x="60" y="64" text-anchor="middle" font-size="13" font-weight="800" fill="#0F172A" font-family="ui-monospace,monospace">${compact(total)}</text></svg>`;
-}
-function barsSvg(arr){
-  const W = 300, H = 84, n = arr.length, mx = Math.max.apply(null, arr.concat([1])), bw = W/n;
-  let s = `<svg viewBox="0 0 ${W} ${H+16}">${GRAD}`;
-  arr.forEach((v,i) => { const h = v/mx*H; s += `<rect x="${i*bw+1.2}" y="${H-Math.max(h, v>0?2:0)}" width="${bw-2.4}" height="${Math.max(h, v>0?2:0)}" rx="2.5" fill="url(#g1)"/>`; });
-  [1, Math.ceil(n/2), n].forEach(d => { s += `<text x="${(d-.5)*bw}" y="${H+13}" text-anchor="middle" font-size="9" fill="#94A3B8">${d}</text>`; });
-  return s + `</svg>`;
+function donut(items, total, sel){
+  const r = 44, C = 2*Math.PI*r; let off = 0, ctr = compact(total), sub = "";
+  const seg = items.map(([c,v]) => { const len = v/total*C, o = sel && sel !== c ? .22 : 1;
+    const x = `<circle r="${r}" cx="60" cy="60" fill="none" stroke="${COL[c]||"#94A3B8"}" stroke-width="${sel===c?18:15}" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" opacity="${o}"/>`;
+    off += len; if (sel === c) { ctr = compact(v); sub = cn(c).slice(0,12); } return x; }).join("");
+  return `<svg viewBox="0 0 120 120" width="140" height="140"><g transform="rotate(-90 60 60)"><circle r="${r}" cx="60" cy="60" fill="none" stroke="#EEF1F9" stroke-width="15"/>${seg}</g>
+    <text x="60" y="${sub?58:64}" text-anchor="middle" font-size="14" font-weight="800" fill="#0F172A" font-family="ui-monospace,monospace">${ctr}</text>${sub ? `<text x="60" y="72" text-anchor="middle" font-size="8.5" fill="#64748B">${esc(sub)}</text>` : ""}</svg>`;
 }
 function lineSvg(act, proj, D, o){
   o = o || {}; const W = 300, H = o.h || 110, pad = 8, all = act.concat(proj || []), ys = all.map(p => p[1]);
@@ -303,6 +310,89 @@ function lineSvg(act, proj, D, o){
 function spark(pts, D){
   const W = 220, H = 46, ys = pts.map(p => p[1]), lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys), X = d => 3 + d/D*(W-6), Y = v => H - 4 - (v-lo)/((hi-lo)||1)*(H-8);
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="46"><path d="${pts.map((q,i) => (i ? "L" : "M") + X(q[0]) + "," + Y(q[1])).join(" ")}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+
+/* ===== интерактивные графики ===== */
+let CH = {}, chSeq = 0, dsel = null;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function fdate(mk, d){ const dt = new Date(+mk.slice(0,4), +mk.slice(5,7)-1, d); return L().wd[dt.getDay()] + ", " + d + " " + L().ms[dt.getMonth()]; }
+function dayStats(mk){
+  const D = dimOf(mk), isCur = mk === mkey(), today = new Date().getDate(), last = isCur ? today : D, days = [];
+  for (let i = 1; i <= D; i++) days.push({d:i, exp:0, inc:0, net:0, cnt:0, cats:{}, txs:[], plan:[], bal:null});
+  const opening = S.tx.filter(t => t.ts.slice(0,7) < mk).reduce((a,t) => a + tsign(t)*tv(t), 0);
+  inMonth(mk).forEach(t => { const x = days[+t.ts.slice(8,10)-1]; if (!x) return; x.cnt++; x.txs.push(t); x.net += tsign(t)*tv(t);
+    if (t.kind === "expense") { x.exp += tv(t); x.cats[t.cat] = (x.cats[t.cat]||0) + tv(t); } else if (t.kind === "income") x.inc += tv(t); });
+  let run = opening; days.forEach(x => { run += x.net; if (x.d <= last) x.bal = run; });
+  if (isCur) S.rec.forEach(r => { const eff = Math.min(r.day, D); if (r.last !== mk && eff > today) days[eff-1].plan.push(r); });
+  return {days, D, last, isCur, today, opening};
+}
+function chartBox(cfg, legend, withList){
+  const id = "ch" + (++chSeq); CH[id] = cfg; const d = cfg.def;
+  return `<div class="chart"><div class="ro" id="${id}_ro"><div class="r1"><b>${d.t}</b><span class="num">${d.m}</span></div><div class="r2">${d.s}</div></div>
+    <div class="cv" data-id="${id}">${cfg.svg}</div><div class="lg">${legend}</div>${withList ? `<div class="dl" id="${id}_dl"><div class="mut">${L().tapDay}</div></div>` : ""}</div>`;
+}
+function xlabels(D, today, X, y, isCur){
+  let list = [1,5,10,15,20,25,D]; if (isCur) { list = list.filter(d => Math.abs(d - today) > 2); list.push(today); }
+  list = Array.from(new Set(list)).filter(d => d >= 1 && d <= D);
+  return list.map(d => `<text x="${X(d)}" y="${y}" text-anchor="middle" font-size="9" ${isCur && d === today ? 'fill="#06B6D4" font-weight="800"' : 'fill="#94A3B8"'}>${d}</text>`).join("");
+}
+function barsChart(mk){
+  const st = dayStats(mk), ds = st.days, D = st.D, last = st.last, W = 320, H = 100, pL = 34, pR = 4, bw = (W-pL-pR)/D, top = 14;
+  const vals = ds.map(x => x.exp), mx = Math.max.apply(null, vals.concat([1])), spent = vals.slice(0, last).reduce((a,b) => a + b, 0), avg = spent / last, peak = vals.indexOf(Math.max.apply(null, vals));
+  const Y = v => H - v/mx*(H-top), X = d => pL + (d-.5)*bw;
+  let s = `<svg viewBox="0 0 ${W} ${H+20}">${GRAD}`;
+  [0,.5,1].forEach(f => { const y = Y(mx*f); s += `<line x1="${pL}" x2="${W-pR}" y1="${y}" y2="${y}" stroke="#E4E8F2" ${f ? 'stroke-dasharray="3 3"' : ""}/><text x="${pL-5}" y="${y+3}" text-anchor="end" font-size="8.5" fill="#94A3B8" font-family="ui-monospace,monospace">${f ? compact(mx*f) : "0"}</text>`; });
+  s += `<rect class="hl" x="0" y="0" width="${bw}" height="${H}" rx="3" fill="#4F46E5" opacity=".09" style="display:none"/>`;
+  ds.forEach((x,i) => { const on = x.d <= last && x.exp > 0, h = on ? Math.max(x.exp/mx*(H-top), 2.5) : 2;
+    s += `<rect class="bar" x="${pL+i*bw+1.1}" y="${H-h}" width="${bw-2.2}" height="${h}" rx="${on?2.5:1}" fill="${on ? "url(#g1)" : "#E4E8F2"}"/>`; });
+  if (vals[peak] > 0) s += `<text x="${clamp(X(peak+1), pL+10, W-14)}" y="${Y(mx)-3}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#4F46E5" font-family="ui-monospace,monospace">${compact(mx)}</text>`;
+  if (avg > 0) s += `<line x1="${pL}" x2="${W-pR}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="#F59E0B" stroke-width="1.4" stroke-dasharray="4 3"/><text x="${W-pR}" y="${Y(avg)-3}" text-anchor="end" font-size="8.5" font-weight="700" fill="#D97706">${L().avgShort} ${compact(avg)}</text>`;
+  s += xlabels(D, st.today, X, H+14, st.isCur);
+  if (st.isCur) s += `<path d="M${X(st.today)-3.5},${H+5} L${X(st.today)+3.5},${H+5} L${X(st.today)},${H+1}Z" fill="#06B6D4"/>`;
+  s += `</svg>`;
+  const info = i => { const x = ds[i], fut = x.d > last, isT = st.isCur && x.d === st.today; let parts = [];
+    if (fut) { parts.push(L().future); if (x.plan.length) parts.push("📌 " + L().planned + ": " + x.plan.map(r => esc(r.name) + " " + (r.kind === "income" ? "+" : "−") + money(r.amount, r.cur)).join(", ")); }
+    else { parts.push(x.cnt ? T("opsN", {n:x.cnt}) : L().noOps);
+      if (x.exp > 0) { const tc = Object.entries(x.cats).sort((a,b) => b[1]-a[1])[0][0]; parts.push(T("topCat", {c:cn(tc)}));
+        if (avg > 0) { const p = Math.round((x.exp-avg)/avg*100); parts.push(T("vsAvg", {p:(p>0?"+":"")+p+"%"})); } }
+      if (x.inc > 0) parts.push("▲ +" + money(x.inc)); }
+    return {t:fdate(mk, x.d) + (isT ? " · " + L().todayTag : ""), m:fut ? "—" : (x.exp > 0 ? "−" : "") + money(x.exp), s:parts.join(" · ")}; };
+  const def = {t:L().chHint, m:"", s:spent > 0 ? `${L().chTotal} ${money(spent)} · ${L().chAvg} ${money(avg)}/${S.lang==="en"?"day":S.lang==="uz"?"kun":"день"} · ${L().chPeak}: ${fdate(mk, peak+1)}` : ""};
+  const cfg = {W, svg:s, def, at:vx => clamp(Math.floor((vx-pL)/bw), 0, D-1), info,
+    show:(svg, i) => { const hl = svg.querySelector(".hl"); hl.setAttribute("x", pL + i*bw); hl.style.display = ""; svg.querySelectorAll(".bar").forEach((r,j) => { r.style.opacity = j === i ? 1 : .5; }); },
+    list:i => { const x = ds[i]; if (!x.txs.length) return `<div class="mut">${fdate(mk, x.d)}: ${x.d > last ? L().future : L().noOps}</div>`;
+      return `<div class="mut" style="font-weight:700;padding-bottom:0">${L().dayOps} · ${fdate(mk, x.d)}</div>` + x.txs.slice().sort((a,b) => b.ts.localeCompare(a.ts)).slice(0,6).map(t => txRow(t, false)).join(""); }};
+  return chartBox(cfg, `<span><i></i>${L().lgBars}</span><span><i class="d"></i>${L().lgAvg}</span>${st.isCur ? `<span style="color:#06B6D4">▲ ${L().todayTag}</span>` : ""}`, true);
+}
+function lineChart(mk, f){
+  const st = dayStats(mk), ds = st.days, D = st.D, last = st.last, W = 320, H = 124, pL = 40, pR = 8, pad = 14;
+  const act = [[0, st.opening]]; ds.forEach(x => { if (x.d <= last) act.push([x.d, x.bal]); });
+  const proj = f ? f.path : null, projBy = {}; if (proj) proj.forEach(p => { projBy[p[0]] = p[1]; });
+  const ys = act.map(p => p[1]).concat(proj ? proj.map(p => p[1]) : []), lo = Math.min.apply(null, ys.concat([0])), hi = Math.max.apply(null, ys.concat([1]));
+  const X = d => pL + d/D*(W-pL-pR), Y = v => pad + (hi-v)/((hi-lo)||1)*(H-2*pad), seen = {};
+  let s = `<svg viewBox="0 0 ${W} ${H+18}">${GRAD}`;
+  [hi, 0, lo].forEach(v => { const y = Math.round(Y(v)); if (seen[y]) return; seen[y] = 1; s += `<line x1="${pL}" x2="${W-pR}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? "#CBD5E1" : "#EEF1F9"}" ${v === 0 ? 'stroke-dasharray="3 3"' : ""}/><text x="${pL-5}" y="${Y(v)+3}" text-anchor="end" font-size="8.5" fill="#94A3B8" font-family="ui-monospace,monospace">${v === 0 ? "0" : compact(v)}</text>`; });
+  const path = act.map((p,i) => (i ? "L" : "M") + X(p[0]) + "," + Y(p[1])).join(" ");
+  s += `<path d="${path} L${X(last)},${Y(0)} L${X(0)},${Y(0)}Z" fill="#4F46E5" opacity=".08"/><path d="${path}" fill="none" stroke="#4F46E5" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if (proj && proj.length > 1) { const e = proj[proj.length-1];
+    s += `<line x1="${X(last)}" x2="${X(last)}" y1="${pad-2}" y2="${H}" stroke="#CBD5E1"/><text x="${X(last)-3}" y="${pad-3}" text-anchor="end" font-size="8" font-weight="700" fill="#06B6D4">${L().todayTag}</text>`;
+    s += `<path d="${proj.map((p,i) => (i ? "L" : "M") + X(p[0]) + "," + Y(p[1])).join(" ")}" fill="none" stroke="#06B6D4" stroke-width="2.6" stroke-dasharray="5 5" stroke-linecap="round"/>`;
+    s += `<circle cx="${X(e[0])}" cy="${Y(e[1])}" r="4.5" fill="#06B6D4" stroke="#fff" stroke-width="2"/><text x="${X(e[0])}" y="${Y(e[1])-8}" text-anchor="end" font-size="9" font-weight="800" fill="#0891B2" font-family="ui-monospace,monospace">≈${compact(e[1])}</text>`; }
+  const lp = act[act.length-1];
+  s += `<circle cx="${X(lp[0])}" cy="${Y(lp[1])}" r="4.5" fill="#4F46E5" stroke="#fff" stroke-width="2"/>`;
+  if (st.isCur) s += `<circle cx="${X(lp[0])}" cy="${Y(lp[1])}" r="4.5" fill="none" stroke="#4F46E5"><animate attributeName="r" values="4.5;12" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="1.8s" repeatCount="indefinite"/></circle>`;
+  s += xlabels(D, st.today, X, H+13, st.isCur);
+  s += `<g class="cur" style="display:none"><line class="cl" y1="${pad-4}" y2="${H}" stroke="#94A3B8" stroke-dasharray="2 2"/><circle class="cd" r="5.5" fill="#fff" stroke="#4F46E5" stroke-width="2.6"/></g></svg>`;
+  const maxDay = proj ? D : last, val = d => d <= last ? act[d][1] : projBy[d];
+  const info = d => { if (d === 0) return {t:L().startMonth, m:money(st.opening), s:""};
+    const x = ds[d-1];
+    if (d <= last) return {t:fdate(mk, d) + (st.isCur && d === st.today ? " · " + L().todayTag : ""), m:money(x.bal), s:`${L().dayChange}: ${x.net >= 0 ? "+" : "−"}${money(Math.abs(x.net))}` + (x.cnt ? " · " + T("opsN", {n:x.cnt}) : "")};
+    return {t:fdate(mk, d) + " · " + L().fcTag, m:"≈ " + money(val(d)), s:x.plan.length ? "📌 " + L().planned + ": " + x.plan.map(r => esc(r.name) + " " + (r.kind === "income" ? "+" : "−") + money(r.amount, r.cur)).join(", ") : T("fcDay", {x:money(f.daily)})}; };
+  const def = {t:L().chHint, m:"", s:`${L().lgBal}: ${money(act[act.length-1][1])}`};
+  const cfg = {W, svg:s, def, at:vx => clamp(Math.round((vx-pL)/(W-pL-pR)*D), 0, maxDay), info,
+    show:(svg, d) => { const g = svg.querySelector(".cur"), v = val(d); g.style.display = ""; const l = g.querySelector(".cl"), c = g.querySelector(".cd");
+      l.setAttribute("x1", X(d)); l.setAttribute("x2", X(d)); c.setAttribute("cx", X(d)); c.setAttribute("cy", Y(v)); c.setAttribute("stroke", d > last ? "#06B6D4" : "#4F46E5"); }};
+  return chartBox(cfg, proj ? `<span><i class="f"></i>${L().lgFact}</span><span><i class="p"></i>${L().lgProj}</span>` : `<span><i class="f"></i>${L().lgBal}</span>`, false);
 }
 const ICO = {
  home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', hist:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
@@ -369,11 +459,11 @@ function subOverview(){
   if (delta !== null) h += `<div class="tip ${delta > 15 ? "w" : delta < -15 ? "g" : ""}" style="margin-top:10px"><span>${delta > 0 ? "📈" : "📉"}</span><span>${L().vsPrev}: <b>${delta>0?"+":""}${Math.round(delta)}%</b></span></div>`;
   if (m.save) h += `<div class="tip"><span>💎</span><span>${L().toGoals}: <b class="num">${money(m.save)}</b></span></div>`;
   const cs = catSums(mk), tot = cs.reduce((a,c) => a + c[1], 0);
-  if (cs.length) h += `<h2>${L().byCat}</h2><div class="card"><div class="row" style="align-items:center">${donut(cs, tot)}<div class="legend">` +
-    cs.slice(0,6).map(([c,v]) => `<div><i style="background:${COL[c]||"#94A3B8"}"></i><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ICON[c]||""} ${esc(cn(c))}</span><b class="num">${Math.round(v/tot*100)}%</b></div>`).join("") + `</div></div></div>`;
-  const daily = new Array(D).fill(0); inMonth(mk).filter(t => t.kind === "expense").forEach(t => { daily[+t.ts.slice(8,10)-1] += tv(t); });
-  if (m.expense) h += `<h2>${L().daily}</h2><div class="card">${barsSvg(daily)}</div>`;
-  h += `<h2>${L().dyn}</h2><div class="card">${lineSvg(dynPoints(mk), null, D)}</div>`;
+  if (cs.length) { if (dsel && !cs.some(c => c[0] === dsel)) dsel = null;
+    h += `<h2>${L().byCat}</h2><div class="card"><div class="row" style="align-items:center">${donut(cs, tot, dsel)}<div class="legend" style="flex:1;min-width:0">` +
+      cs.slice(0,6).map(([c,v]) => `<button class="lrow ${dsel===c?"on":""}" data-dc="${c}"><i style="background:${COL[c]||"#94A3B8"}"></i><span class="ln">${ICON[c]||""} ${esc(cn(c))}</span><span class="num rr"><b>${Math.round(v/tot*100)}%</b><small>${compact(v)}</small></span></button>`).join("") + `</div></div></div>`; }
+  if (m.expense) h += `<h2>${L().daily}</h2><div class="card">${barsChart(mk)}</div>`;
+  h += `<h2>${L().dyn}</h2><div class="card">${lineChart(mk, null)}</div>`;
   const big = inMonth(mk).filter(t => t.kind === "expense").sort((a,b) => tv(b)-tv(a)).slice(0,3);
   if (big.length) h += `<h2>${L().top}</h2><div class="card">${big.map(t => txRow(t, true)).join("")}</div>`;
   return h;
@@ -384,7 +474,7 @@ function subForecast(){
   const r = (k,v,c) => `<div class="row" style="padding:7px 0;border-bottom:1px solid var(--soft)"><span class="mut">${k}</span><b class="num ${c||""}">${v}</b></div>`;
   return `<div class="card hero"><div class="lab">${L().fcTitle}</div><div class="big num">≈ ${money(f.estimate)}</div></div>
     <div class="tip ${f.negDay?"b":"g"}"><span>${f.negDay?"⚠️":"✅"}</span><span>${f.negDay ? T("fcNeg",{d:f.negDay}) : L().fcOk}</span></div>
-    <h2>${L().fcChart}</h2><div class="card">${lineSvg(dynPoints(mkey()), f.path, f.D)}</div>
+    <h2>${L().fcChart}</h2><div class="card">${lineChart(mkey(), f)}</div>
     <div class="card">${r(L().fcNow, money(f.balance))}${r(L().fcDays, f.left)}${r(L().fcDaily, "≈ "+money(f.daily))}${r(L().fcRecIn, "+"+money(f.recIn), "pos")}${r(L().fcRecOut, "−"+money(f.recOut), "neg")}</div><div class="mut">${L().fcNote}</div>`;
 }
 function subBudgets(){
@@ -425,10 +515,10 @@ function viewMore(){
     <button class="btn sec" data-act="csv" style="margin-bottom:8px">${L().csv}</button><button class="btn sec" data-act="import" style="margin-bottom:8px">${L().import}</button><button class="btn red" data-act="wipe">${L().wipe}</button></div>
     <div class="mut" style="margin:6px 4px 20px">${L().privacy}</div>`;
 }
-function render(){
-  applyRecurring(); document.documentElement.lang = S.lang;
+function render(quiet){
+  applyRecurring(); document.documentElement.lang = S.lang; CH = {}; chSeq = 0;
   $("app").innerHTML = {home:viewHome, hist:viewHist, stats:viewStats, goals:viewGoals, more:viewMore}[tab]();
-  $("app").style.animation = "none"; void $("app").offsetWidth; $("app").style.animation = ""; renderTabs();
+  if (!quiet) { $("app").style.animation = "none"; void $("app").offsetWidth; $("app").style.animation = ""; } renderTabs();
 }
 
 /* ================= окна ================= */
@@ -473,7 +563,8 @@ document.addEventListener("click", e => {
   if (d.tab) { tab = d.tab; closeModal(); render(); window.scrollTo(0,0); return; }
   if (d.go) { tab = "stats"; sub = d.go; render(); return; }
   if (d.sub) { sub = d.sub; return render(); }
-  if (d.off) { off = Math.min(0, off + (+d.off)); return render(); }
+  if (d.off) { off = Math.min(0, off + (+d.off)); dsel = null; return render(); }
+  if (d.dc) { dsel = dsel === d.dc ? null : d.dc; return render(true); }
   if (d.hf) { hf = d.hf; return render(); }
   if (d.tx) { const t = S.tx.find(x => x.id === +d.tx); if (!t) return;
     if (t.kind === "save") { if (confirm(L().delAsk)) { deleteTx(t.id); toast(L().deleted); render(); } return; } return openAdd(null, t); }
@@ -532,6 +623,18 @@ document.addEventListener("click", e => {
     case "wipe": if (confirm(L().wipeAsk)) { const l = S.lang; S = migrate({lang:l}); save(); render(); } return;
   }
 });
+let chOn = null;
+function chPick(el, e){
+  const cfg = CH[el.dataset.id]; if (!cfg) return;
+  const svg = el.querySelector("svg"), r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) / (r.width || 1) * cfg.W, key = cfg.at(vx);
+  if (cfg.sel !== key) haptic("light"); cfg.sel = key; cfg.show(svg, key); const inf = cfg.info(key), ro = $(el.dataset.id + "_ro");
+  if (ro) ro.innerHTML = `<div class="r1"><b>${inf.t}</b><span class="num">${inf.m}</span></div><div class="r2">${inf.s}</div>`;
+}
+document.addEventListener("pointerdown", e => { const el = e.target.closest && e.target.closest(".cv"); if (!el) return; chOn = el; try { el.setPointerCapture(e.pointerId); } catch (x) {} chPick(el, e); });
+document.addEventListener("pointermove", e => { const el = chOn || (e.pointerType === "mouse" && e.target.closest && e.target.closest(".cv")); if (el) chPick(el, e); });
+const chEnd = e => { if (!chOn) return; const el = chOn, cfg = CH[el.dataset.id]; chOn = null;
+  if (e.type === "pointerup" && cfg && cfg.list && cfg.sel != null) { const dl = $(el.dataset.id + "_dl"); if (dl) dl.innerHTML = cfg.list(cfg.sel); } };
+document.addEventListener("pointerup", chEnd); document.addEventListener("pointercancel", chEnd);
 function copy(txt){ (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(L().copied)).catch(() => { try { prompt("", txt); } catch (e) {} }); }
 document.addEventListener("input", e => { if (e.target.id === "hq") { hq = e.target.value; $("hlist").innerHTML = histList(); } });
 document.addEventListener("change", e => { const id = e.target.id;
