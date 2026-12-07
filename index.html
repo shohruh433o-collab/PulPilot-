@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>PulPilot</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-bg-color,#fff); --fg:var(--tg-theme-text-color,#111827);
+  --hint:var(--tg-theme-hint-color,#6b7280); --card:var(--tg-theme-secondary-bg-color,#f3f4f6);
+  --accent:var(--tg-theme-button-color,#2563eb); --accent-fg:var(--tg-theme-button-text-color,#fff);
+  --green:#10b981; --red:#ef4444;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,Segoe UI,Roboto,sans-serif}
+#app{padding:14px 14px calc(84px + env(safe-area-inset-bottom,0px))}
+h2{margin:6px 0 12px;font-size:20px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+.big{font-size:32px;font-weight:700;letter-spacing:-.5px}
+.hint{color:var(--hint);font-size:13px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.tx{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(128,128,128,.15)}
+.tx:last-child{border:0}.tx .ic{font-size:22px;width:34px;text-align:center}.tx .mid{flex:1;min-width:0}
+.x{border:0;background:none;color:var(--hint);font-size:20px;padding:4px 8px}
+.btn{border:0;border-radius:12px;background:var(--accent);color:var(--accent-fg);font-size:16px;font-weight:600;padding:13px 16px;width:100%}
+.btn.sec{background:var(--card);color:var(--fg)}.btn.danger{background:var(--red);color:#fff}
+.btn.small{width:auto;padding:9px 14px;font-size:14px}
+input,textarea,select{width:100%;border:1px solid rgba(128,128,128,.3);border-radius:12px;background:var(--bg);color:var(--fg);font-size:16px;padding:12px;margin:4px 0 8px}
+.bar{height:8px;border-radius:4px;background:rgba(128,128,128,.2);overflow:hidden;margin-top:4px}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg);border-top:1px solid rgba(128,128,128,.2);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{flex:1;border:0;background:none;color:var(--hint);padding:8px 0 6px;font-size:11px}
+.tabs button b{display:block;font-size:20px;font-weight:400}.tabs button.on{color:var(--accent)}
+.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-fg);font-size:30px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:10}
+.sheet{background:var(--bg);width:100%;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:none;color:var(--fg);padding:10px;border-radius:10px;font-size:15px}
+.seg button.on{background:var(--accent);color:var(--accent-fg)}
+.chips{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 12px}
+.chip{border:2px solid transparent;background:var(--card);color:var(--fg);border-radius:12px;padding:11px;font-size:15px;text-align:left}
+.chip.on{border-color:var(--accent)}
+.amt{font-size:28px;font-weight:700;text-align:center}
+svg{width:100%;height:auto;display:block}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.nav button{border:0;background:var(--card);color:var(--fg);border-radius:10px;width:40px;height:36px;font-size:18px}
+.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;opacity:.95}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<button class="fab" id="fab" aria-label="+">+</button>
+<nav class="tabs" id="tabs"></nav>
+<div id="modal"></div>
+<script>
+"use strict";
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+
+/* ---------- данные ---------- */
+const KEY = "pulpilot_v2", CUR = "UZS", MAXA = 1e12;
+const CE = ["food","transport","home","health","fun","shopping","education","other"];
+const CI = ["salary","side","gift","other"];
+const ICON = {food:"🍽",transport:"🚕",home:"🏠",health:"💊",fun:"🎬",shopping:"🛍",education:"📚",other:"📦",salary:"💼",side:"🧩",gift:"🎁",regular:"🔁"};
+let S = (function(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } })()
+  || {lang:null, tx:[], goals:[], rec:[], nid:1};
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function uid(){ return S.nid++; }
+
+/* ---------- тексты ---------- */
+const I = {
+ru:{home:"Главная",stats:"Аналитика",fc:"Прогноз",goals:"Цели",more:"Ещё",
+ balance:"Баланс",month:"За месяц",income:"Доход",expense:"Расход",incomes:"Доходы",expenses:"Расходы",net:"Итог",
+ recent:"Последние операции",empty:"Пока пусто. Нажми «+», чтобы добавить первую операцию.",
+ amount:"Сумма",save:"Сохранить",cancel:"Отмена",newTx:"Новая операция",badAmount:"Введи положительное число",
+ saved:"Сохранено",deleted:"Удалено",vsPrev:"Расходы к прошлому месяцу",topCats:"Расходы по категориям",
+ noData:"В этом месяце операций нет.",dyn:"Динамика баланса",
+ fcTitle:"Баланс на конец месяца",fcNow:"Сейчас на балансе",fcDays:"Осталось дней",fcDaily:"Обычные траты в день",
+ fcRecIn:"Регулярные доходы впереди",fcRecOut:"Регулярные расходы впереди",
+ fcNote:"Это оценка, а не гарантия. Разовые доходы не учитываются.",fcEmpty:"Для прогноза добавь несколько расходов или регулярные платежи (Ещё → Регулярное).",
+ goalName:"Название цели",goalAmount:"Сумма цели",goalAdd:"Добавить цель",goalsEmpty:"Целей пока нет.",
+ covers:"Баланс покрывает",eta:"≈ {n} мес. при текущем темпе",reached:"Цель достигнута 🎉",noPace:"Темп накопления пока не положительный",
+ regular:"Регулярные платежи",regInfo:"Проводятся автоматически в нужный день месяца и учитываются в прогнозе.",
+ regName:"Название (например, Аренда)",regDay:"День месяца (1–31)",regAdd:"Добавить",regEmpty:"Пока нет регулярных платежей.",dayN:"{d}-го числа",
+ settings:"Настройки",language:"Язык",data:"Данные",export:"Копировать резервную копию",import:"Восстановить из копии",
+ importHint:"Вставь текст резервной копии:",copied:"Скопировано",restored:"Восстановлено",badBackup:"Не удалось прочитать копию",
+ wipe:"Удалить все мои данные",wipeAsk:"Удалить все операции, цели и регулярные платежи? Это нельзя отменить.",
+ privacy:"Данные хранятся только на твоём устройстве. PulPilot не просит пароли, PIN-коды и данные карт.",
+ cats:{food:"Еда",transport:"Транспорт",home:"Дом",health:"Здоровье",fun:"Развлечения",shopping:"Покупки",education:"Учёба",other:"Другое",salary:"Зарплата",side:"Подработка",gift:"Подарок",regular:"Регулярное"}},
+uz:{home:"Asosiy",stats:"Tahlil",fc:"Prognoz",goals:"Maqsadlar",more:"Yana",
+ balance:"Balans",month:"Oy bo‘yicha",income:"Daromad",expense:"Xarajat",incomes:"Daromad",expenses:"Xarajat",net:"Natija",
+ recent:"So‘nggi amallar",empty:"Hozircha bo‘sh. Birinchi amalni qo‘shish uchun «+» ni bosing.",
+ amount:"Summa",save:"Saqlash",cancel:"Bekor qilish",newTx:"Yangi amal",badAmount:"Musbat son kiriting",
+ saved:"Saqlandi",deleted:"O‘chirildi",vsPrev:"O‘tgan oyga nisbatan xarajat",topCats:"Toifalar bo‘yicha xarajat",
+ noData:"Bu oyda amallar yo‘q.",dyn:"Balans dinamikasi",
+ fcTitle:"Oy oxiridagi balans",fcNow:"Hozirgi balans",fcDays:"Qolgan kunlar",fcDaily:"Kunlik oddiy xarajat",
+ fcRecIn:"Kutilayotgan muntazam daromad",fcRecOut:"Kutilayotgan muntazam xarajat",
+ fcNote:"Bu taxmin, kafolat emas. Bir martalik daromadlar hisobga olinmaydi.",fcEmpty:"Prognoz uchun bir nechta xarajat yoki muntazam to‘lovlar qo‘shing (Yana → Muntazam).",
+ goalName:"Maqsad nomi",goalAmount:"Maqsad summasi",goalAdd:"Maqsad qo‘shish",goalsEmpty:"Hozircha maqsad yo‘q.",
+ covers:"Balans qoplaydi",eta:"joriy sur’atda ≈ {n} oy",reached:"Maqsadga erishildi 🎉",noPace:"Jamg‘arish sur’ati hozircha musbat emas",
+ regular:"Muntazam to‘lovlar",regInfo:"Oyning kerakli kunida avtomatik yoziladi va prognozga kiradi.",
+ regName:"Nomi (masalan, Ijara)",regDay:"Oy kuni (1–31)",regAdd:"Qo‘shish",regEmpty:"Hozircha muntazam to‘lovlar yo‘q.",dayN:"har oyning {d}-kuni",
+ settings:"Sozlamalar",language:"Til",data:"Ma’lumotlar",export:"Zaxira nusxani nusxalash",import:"Nusxadan tiklash",
+ importHint:"Zaxira nusxa matnini qo‘ying:",copied:"Nusxalandi",restored:"Tiklandi",badBackup:"Nusxani o‘qib bo‘lmadi",
+ wipe:"Barcha ma’lumotlarimni o‘chirish",wipeAsk:"Barcha amallar, maqsadlar va muntazam to‘lovlar o‘chirilsinmi? Buni qaytarib bo‘lmaydi.",
+ privacy:"Ma’lumotlar faqat sizning qurilmangizda saqlanadi. PulPilot parol, PIN-kod va karta ma’lumotlarini so‘ramaydi.",
+ cats:{food:"Oziq-ovqat",transport:"Transport",home:"Uy",health:"Salomatlik",fun:"Ko‘ngilochar",shopping:"Xaridlar",education:"Ta’lim",other:"Boshqa",salary:"Maosh",side:"Qo‘shimcha ish",gift:"Sovg‘a",regular:"Muntazam"}},
+en:{home:"Home",stats:"Stats",fc:"Forecast",goals:"Goals",more:"More",
+ balance:"Balance",month:"This month",income:"Income",expense:"Expense",incomes:"Income",expenses:"Expenses",net:"Net",
+ recent:"Recent transactions",empty:"Nothing here yet. Tap “+” to add your first entry.",
+ amount:"Amount",save:"Save",cancel:"Cancel",newTx:"New entry",badAmount:"Enter a positive number",
+ saved:"Saved",deleted:"Deleted",vsPrev:"Spending vs last month",topCats:"Spending by category",
+ noData:"No entries this month.",dyn:"Balance over time",
+ fcTitle:"Balance at end of month",fcNow:"Balance now",fcDays:"Days left",fcDaily:"Everyday spending per day",
+ fcRecIn:"Regular income ahead",fcRecOut:"Regular expenses ahead",
+ fcNote:"This is an estimate, not a guarantee. One-off income isn't included.",fcEmpty:"Add a few expenses or regular payments (More → Regular) to get a forecast.",
+ goalName:"Goal name",goalAmount:"Goal amount",goalAdd:"Add goal",goalsEmpty:"No goals yet.",
+ covers:"Balance covers",eta:"≈ {n} mo. at the current pace",reached:"Goal reached 🎉",noPace:"Saving pace isn't positive yet",
+ regular:"Regular payments",regInfo:"They post automatically on the right day each month and feed the forecast.",
+ regName:"Name (e.g. Rent)",regDay:"Day of month (1–31)",regAdd:"Add",regEmpty:"No regular payments yet.",dayN:"on day {d}",
+ settings:"Settings",language:"Language",data:"Data",export:"Copy backup",import:"Restore from backup",
+ importHint:"Paste the backup text:",copied:"Copied",restored:"Restored",badBackup:"Couldn't read the backup",
+ wipe:"Delete all my data",wipeAsk:"Delete all entries, goals and regular payments? This can't be undone.",
+ privacy:"Data stays on your device. PulPilot never asks for passwords, PINs or card details.",
+ cats:{food:"Food",transport:"Transport",home:"Home",health:"Health",fun:"Fun",shopping:"Shopping",education:"Education",other:"Other",salary:"Salary",side:"Side income",gift:"Gift",regular:"Regular"}}
+};
+if (!S.lang) {
+  const c = ((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || "ru").slice(0,2);
+  S.lang = I[c] ? c : "ru";
+}
+const L = () => I[S.lang];
+const catName = c => (ICON[c]||"") + " " + (L().cats[c] || c);
+
+/* ---------- утилиты ---------- */
+const p2 = n => String(n).padStart(2, "0");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmt(n){ const r = Math.round(n), s = String(Math.abs(r)).replace(/\B(?=(\d{3})+(?!\d))/g," "); return (r<0?"−":"") + s; }
+function isoNow(d){ d = d || new Date(); return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+"T"+p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds()); }
+function mkey(off, base){ const d = base || new Date(); const i = d.getFullYear()*12 + d.getMonth() + (off||0); return Math.floor(i/12)+"-"+p2(i%12+1); }
+const dim = d => new Date((d||new Date()).getFullYear(), (d||new Date()).getMonth()+1, 0).getDate();
+const sign = t => t.kind === "income" ? 1 : -1;
+function parseAmount(s){ const v = parseFloat(String(s).replace(/[\s\u00a0]/g,"").replace(",",".")); return isFinite(v) && v > 0 && v <= MAXA ? v : null; }
+function toast(t){ const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 1600); }
+function haptic(){ try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {} }
+
+/* ---------- расчёты ---------- */
+function applyRecurring(){
+  const now = new Date(), mk = mkey(), d = dim(now); let changed = false;
+  S.rec.forEach(r => {
+    const eff = Math.min(r.day, d);
+    if (r.last !== mk && eff <= now.getDate()) {
+      S.tx.push({id:uid(), kind:r.kind, amount:r.amount, cat:"regular", rid:r.id, ts:isoNow(new Date(now.getFullYear(), now.getMonth(), eff, 9, 0, 0))});
+      r.last = mk; changed = true;
+    }
+  });
+  if (changed) save();
+}
+const inMonth = mk => S.tx.filter(t => t.ts.slice(0,7) === mk);
+function totals(list){ return list.reduce((a,t) => (a[t.kind] += t.amount, a), {income:0, expense:0}); }
+function balance(){ return S.tx.reduce((a,t) => a + sign(t)*t.amount, 0); }
+function forecast(){
+  const now = new Date(), mk = mkey(), D = dim(now), left = D - now.getDate();
+  const varSpent = inMonth(mk).filter(t => t.kind==="expense" && !t.rid).reduce((a,t) => a + t.amount, 0);
+  const daily = varSpent / Math.max(now.getDate(), 1), projVar = daily * left;
+  let recIn = 0, recOut = 0;
+  S.rec.forEach(r => { if (r.last !== mk && Math.min(r.day, D) > now.getDate()) { if (r.kind==="income") recIn += r.amount; else recOut += r.amount; } });
+  return {balance:balance(), left, daily, projVar, recIn, recOut, estimate:balance()+recIn-recOut-projVar, has: varSpent>0 || recIn>0 || recOut>0};
+}
+function avgNet(){ const months = new Set(S.tx.map(t => t.ts.slice(0,7))); return months.size ? balance()/months.size : 0; }
+
+/* ---------- отрисовка ---------- */
+let tab = "home", statsOff = 0;
+const $ = id => document.getElementById(id);
+function renderTabs(){
+  const T = [["home","🏠"],["stats","📊"],["fc","🔮"],["goals","🎯"],["more","⚙️"]];
+  $("tabs").innerHTML = T.map(([k,i]) => `<button class="${tab===k?"on":""}" data-tab="${k}"><b>${i}</b>${L()[k]}</button>`).join("");
+  $("fab").style.display = (tab==="home"||tab==="stats") ? "block" : "none";
+}
+function txRow(t){
+  return `<div class="tx"><div class="ic">${ICON[t.cat]||"📦"}</div><div class="mid"><div>${esc(L().cats[t.cat]||t.cat)}</div><div class="hint">${t.ts.slice(8,10)}.${t.ts.slice(5,7)} · ${t.ts.slice(11,16)}</div></div>
+  <div class="${t.kind==="income"?"pos":"neg"}"><b>${t.kind==="income"?"+":"−"}${fmt(t.amount)}</b></div><button class="x" data-del="${t.id}">×</button></div>`;
+}
+function viewHome(){
+  const m = totals(inMonth(mkey())), recent = S.tx.slice().sort((a,b) => b.ts.localeCompare(a.ts)).slice(0,12);
+  return `<div class="card"><div class="hint">${L().balance}</div><div class="big">${fmt(balance())} <span class="hint">${CUR}</span></div>
+    <div class="row" style="margin-top:8px"><span class="pos">▲ ${fmt(m.income)}</span><span class="hint">${L().month}</span><span class="neg">▼ ${fmt(m.expense)}</span></div></div>
+    <h2>${L().recent}</h2><div class="card">${recent.length ? recent.map(txRow).join("") : `<div class="hint">${L().empty}</div>`}</div>`;
+}
+function dynSvg(mk){
+  const list = inMonth(mk).sort((a,b) => a.ts.localeCompare(b.ts)), D = dim(new Date(+mk.slice(0,4), +mk.slice(5,7)-1, 1));
+  let run = S.tx.filter(t => t.ts.slice(0,7) < mk).reduce((a,t) => a + sign(t)*t.amount, 0);
+  const pts = [[0,run]]; list.forEach(t => { run += sign(t)*t.amount; pts.push([+t.ts.slice(8,10), run]); });
+  const now = new Date(); pts.push([mk===mkey() ? now.getDate() : D, run]);
+  const ys = pts.map(p => p[1]), lo = Math.min(...ys, 0), hi = Math.max(...ys, 1), W = 300, H = 110, pad = 6;
+  const X = d => pad + d/D*(W-2*pad), Y = v => H - pad - (v-lo)/((hi-lo)||1)*(H-2*pad);
+  let path = ""; pts.forEach((p,i) => { path += (i ? `L${X(p[0])},${Y(pts[i-1][1])} L${X(p[0])},${Y(p[1])} ` : `M${X(p[0])},${Y(p[1])} `); });
+  return `<svg viewBox="0 0 ${W} ${H}"><line x1="${pad}" x2="${W-pad}" y1="${Y(0)}" y2="${Y(0)}" stroke="gray" stroke-opacity=".3" stroke-dasharray="3"/><path d="${path}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+}
+function viewStats(){
+  const mk = mkey(statsOff), m = totals(inMonth(mk)), prev = totals(inMonth(mkey(statsOff-1))).expense;
+  const cats = {}; inMonth(mk).filter(t => t.kind==="expense").forEach(t => cats[t.cat] = (cats[t.cat]||0) + t.amount);
+  const arr = Object.entries(cats).sort((a,b) => b[1]-a[1]), tot = arr.reduce((a,c) => a + c[1], 0) || 1;
+  let h = `<div class="nav"><button data-off="-1">‹</button><b>${mk}</b><button data-off="1" ${statsOff>=0?"disabled style='opacity:.3'":""}>›</button></div>`;
+  if (!m.income && !m.expense) return h + `<div class="card hint">${L().noData}</div>`;
+  h += `<div class="card"><div class="row"><span>${L().incomes}</span><b class="pos">+${fmt(m.income)}</b></div><div class="row"><span>${L().expenses}</span><b class="neg">−${fmt(m.expense)}</b></div>
+    <div class="row"><span>${L().net}</span><b>${fmt(m.income-m.expense)}</b></div>`;
+  if (prev > 0) { const d = (m.expense-prev)/prev*100; h += `<div class="hint" style="margin-top:6px">${L().vsPrev}: ${d>0?"+":""}${Math.round(d)}%</div>`; }
+  h += `</div>`;
+  if (arr.length) h += `<h2>${L().topCats}</h2><div class="card">` + arr.map(([c,v]) =>
+    `<div style="margin-bottom:10px"><div class="row"><span>${catName(c)}</span><span>${fmt(v)} · ${Math.round(v/tot*100)}%</span></div><div class="bar"><i style="width:${v/tot*100}%"></i></div></div>`).join("") + `</div>`;
+  return h + `<h2>${L().dyn}</h2><div class="card">${dynSvg(mk)}</div>`;
+}
+function viewForecast(){
+  const f = forecast();
+  if (!f.has) return `<h2>${L().fcTitle}</h2><div class="card hint">${L().fcEmpty}</div>`;
+  const r = (k,v,c) => `<div class="row" style="padding:5px 0"><span class="hint">${k}</span><b class="${c||""}">${v}</b></div>`;
+  return `<h2>${L().fcTitle}</h2><div class="card"><div class="big ${f.estimate<0?"neg":""}">≈ ${fmt(f.estimate)} <span class="hint">${CUR}</span></div></div>
+    <div class="card">${r(L().fcNow, fmt(f.balance))}${r(L().fcDays, f.left)}${r(L().fcDaily, "≈ "+fmt(f.daily))}${r(L().fcRecIn, "+"+fmt(f.recIn), "pos")}${r(L().fcRecOut, "−"+fmt(f.recOut), "neg")}</div>
+    <div class="hint">${L().fcNote}</div>`;
+}
+function viewGoals(){
+  const bal = balance(), pace = avgNet();
+  const items = S.goals.map(g => {
+    const pct = Math.max(0, Math.min(100, bal/g.amount*100));
+    const eta = bal >= g.amount ? L().reached : pace > 0 ? L().eta.replace("{n}", Math.ceil((g.amount-bal)/pace)) : L().noPace;
+    return `<div class="card"><div class="row"><b>🎯 ${esc(g.name)}</b><button class="x" data-gdel="${g.id}">×</button></div>
+      <div class="hint">${fmt(g.amount)} ${CUR}</div><div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="hint" style="margin-top:6px">${L().covers} ${Math.round(pct)}% · ${eta}</div></div>`;
+  }).join("");
+  return `<h2>${L().goals}</h2>${items || `<div class="card hint">${L().goalsEmpty}</div>`}
+    <div class="card"><input id="gname" placeholder="${L().goalName}" maxlength="80"><input id="gamt" inputmode="decimal" placeholder="${L().goalAmount}">
+    <button class="btn" data-act="gadd">${L().goalAdd}</button></div>`;
+}
+function viewMore(){
+  const rec = S.rec.map(r => `<div class="tx"><div class="ic">${r.kind==="income"?"➕":"➖"}</div><div class="mid"><div>${esc(r.name)}</div><div class="hint">${L().dayN.replace("{d}", r.day)}</div></div>
+    <b class="${r.kind==="income"?"pos":"neg"}">${fmt(r.amount)}</b><button class="x" data-rdel="${r.id}">×</button></div>`).join("");
+  return `<h2>${L().regular}</h2><div class="hint" style="margin-bottom:8px">${L().regInfo}</div>
+    <div class="card">${rec || `<div class="hint">${L().regEmpty}</div>`}</div>
+    <div class="card"><div class="seg"><button class="on" data-rk="expense">${L().expense}</button><button data-rk="income">${L().income}</button></div>
+    <input id="rname" placeholder="${L().regName}" maxlength="60"><input id="ramt" inputmode="decimal" placeholder="${L().amount}"><input id="rday" inputmode="numeric" placeholder="${L().regDay}">
+    <button class="btn" data-act="radd">${L().regAdd}</button></div>
+    <h2>${L().settings}</h2><div class="card"><div class="hint">${L().language}</div>
+    <div class="seg" style="margin-top:6px">${["ru","uz","en"].map(l => `<button class="${S.lang===l?"on":""}" data-lang="${l}">${{ru:"Русский",uz:"O‘zbekcha",en:"English"}[l]}</button>`).join("")}</div></div>
+    <div class="card"><div class="hint" style="margin-bottom:8px">${L().data}</div>
+    <button class="btn sec" data-act="export" style="margin-bottom:8px">${L().export}</button>
+    <button class="btn sec" data-act="import" style="margin-bottom:8px">${L().import}</button>
+    <button class="btn danger" data-act="wipe">${L().wipe}</button></div>
+    <div class="hint" style="margin-bottom:20px">${L().privacy}</div>`;
+}
+let recKind = "expense";
+function render(){
+  applyRecurring(); document.documentElement.lang = S.lang;
+  const v = {home:viewHome, stats:viewStats, fc:viewForecast, goals:viewGoals, more:viewMore}[tab];
+  $("app").innerHTML = v(); renderTabs();
+}
+
+/* ---------- окно «Новая операция» ---------- */
+let add = {kind:"expense", cat:"food"};
+function openAdd(){ add = {kind:"expense", cat:"food"}; drawAdd(); }
+function drawAdd(keep){
+  const cats = add.kind==="expense" ? CE : CI, old = keep ? ($("a_amt")||{}).value||"" : "";
+  $("modal").innerHTML = `<div class="sheet-bg" id="bg"><div class="sheet"><div class="row"><b>${L().newTx}</b><button class="x" data-act="close">✕</button></div>
+    <div class="seg" style="margin-top:8px"><button class="${add.kind==="expense"?"on":""}" data-k="expense">${L().expense}</button><button class="${add.kind==="income"?"on":""}" data-k="income">${L().income}</button></div>
+    <input id="a_amt" class="amt" inputmode="decimal" placeholder="0" value="${esc(old)}" autocomplete="off">
+    <div class="chips">${cats.map(c => `<button class="chip ${add.cat===c?"on":""}" data-c="${c}">${catName(c)}</button>`).join("")}</div>
+    <button class="btn" data-act="saveTx">${L().save}</button></div></div>`;
+  setTimeout(() => { const a = $("a_amt"); if (a) a.focus(); }, 50);
+}
+const closeModal = () => { $("modal").innerHTML = ""; };
+
+/* ---------- события ---------- */
+document.addEventListener("click", e => {
+  const el = e.target.closest("button, .sheet-bg"); if (!el) return;
+  const d = el.dataset;
+  if (el.id === "bg" && e.target === el) return closeModal();
+  if (el.id === "fab") return openAdd();
+  if (d.tab) { tab = d.tab; render(); window.scrollTo(0,0); return; }
+  if (d.off) { statsOff = Math.min(0, statsOff + (+d.off)); return render(); }
+  if (d.k) { add.kind = d.k; add.cat = d.k==="expense" ? "food" : "salary"; return drawAdd(true); }
+  if (d.c) { add.cat = d.c; return drawAdd(true); }
+  if (d.del) { S.tx = S.tx.filter(t => t.id !== +d.del); save(); toast(L().deleted); return render(); }
+  if (d.gdel) { S.goals = S.goals.filter(g => g.id !== +d.gdel); save(); return render(); }
+  if (d.rdel) { S.rec = S.rec.filter(r => r.id !== +d.rdel); save(); return render(); }
+  if (d.lang) { S.lang = d.lang; save(); return render(); }
+  if (d.rk) { recKind = d.rk; document.querySelectorAll("[data-rk]").forEach(b => b.classList.toggle("on", b.dataset.rk===recKind)); return; }
+  switch (d.act) {
+    case "close": return closeModal();
+    case "saveTx": {
+      const v = parseAmount($("a_amt").value); if (v === null) return toast(L().badAmount);
+      S.tx.push({id:uid(), kind:add.kind, amount:v, cat:add.cat, ts:isoNow()}); save(); closeModal(); haptic(); toast(L().saved); return render();
+    }
+    case "gadd": {
+      const name = $("gname").value.trim().slice(0,80), v = parseAmount($("gamt").value);
+      if (!name || v === null) return toast(L().badAmount);
+      S.goals.push({id:uid(), name, amount:v}); save(); return render();
+    }
+    case "radd": {
+      const name = $("rname").value.trim().slice(0,60), v = parseAmount($("ramt").value), day = parseInt($("rday").value, 10);
+      if (!name || v === null || !(day >= 1 && day <= 31)) return toast(L().badAmount);
+      S.rec.push({id:uid(), kind:recKind, name, amount:v, day, last:null}); save(); return render();
+    }
+    case "export": {
+      const txt = JSON.stringify(S);
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(L().copied)).catch(() => { prompt(L().export, txt); });
+      return;
+    }
+    case "import": {
+      $("modal").innerHTML = `<div class="sheet-bg"><div class="sheet"><div class="hint">${L().importHint}</div><textarea id="imp" rows="6"></textarea>
+        <button class="btn" data-act="doImport">${L().import}</button><button class="btn sec" data-act="close" style="margin-top:8px">${L().cancel}</button></div></div>`;
+      return;
+    }
+    case "doImport": {
+      try {
+        const o = JSON.parse($("imp").value);
+        if (!o || !Array.isArray(o.tx) || !Array.isArray(o.goals) || !Array.isArray(o.rec)) throw 0;
+        S = {lang:o.lang && I[o.lang] ? o.lang : S.lang, tx:o.tx, goals:o.goals, rec:o.rec, nid:o.nid || 100000};
+        save(); closeModal(); toast(L().restored); render();
+      } catch (x) { toast(L().badBackup); }
+      return;
+    }
+    case "wipe": if (confirm(L().wipeAsk)) { S = {lang:S.lang, tx:[], goals:[], rec:[], nid:1}; save(); render(); } return;
+  }
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && $("a_amt") && document.activeElement === $("a_amt")) { e.preventDefault(); document.querySelector("[data-act=saveTx]").click(); } });
+render();
+</script>
+</body>
+</html>
