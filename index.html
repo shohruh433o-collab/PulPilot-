@@ -666,8 +666,8 @@ function drawDebtAdd(){
 function viewHome(){
   const mk = mkey(), m = totals(mk), bal = balance(), ing = goalsTotal(), pts = dynPoints(mk), other = S.cur === "UZS" ? "USD" : "UZS", f = forecast();
   const depTotal = depositsTotal(), tips = insights(), recent = S.tx.slice().sort((a,b) => b.ts.localeCompare(a.ts) || b.id-a.id).slice(0,5);
-  let h = `<div class="card hero"><div class="lab">${L().balance}</div><div class="big num">${money(bal + ing + depTotal)}</div>
-    <div class="mut" style="color:rgba(255,255,255,.75)">≈ ${money(cv(bal+ing+depTotal, S.cur, other), other)}</div><div style="margin:8px 0 4px">${spark(pts, dimOf(mk))}</div>
+  let h = `<div class="card hero"><div class="lab">${L().balance}</div><div class="big num">${money(bal + ing)}</div>
+    <div class="mut" style="color:rgba(255,255,255,.75)">≈ ${money(cv(bal+ing, S.cur, other), other)}</div><div style="margin:8px 0 4px">${spark(pts, dimOf(mk))}</div>
     <div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap"><span class="pill">▲ ${money(m.income)}</span><span class="pill">▼ ${money(m.expense)}</span></div></div>
     <div class="grid2"><div class="card" style="margin:0"><div class="mut">${L().avail}</div><b class="num" style="font-size:17px">${money(bal)}</b></div>
     <div class="card" style="margin:0"><div class="mut">${L().inGoals}</div><b class="num" style="font-size:17px">${money(ing)}</b></div></div>
