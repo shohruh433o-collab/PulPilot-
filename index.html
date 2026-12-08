@@ -152,7 +152,7 @@ function migrate(o){
   if (!CURS.includes(o.cur)) o.cur = "UZS";
   if (!["light","dark"].includes(o.theme)) o.theme = "light";
   ["tx","goals","rec","bud","debts","deposits"].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
-  o.tx.forEach(t => { t.cur = t.cur || "UZS"; t.cat = t.cat || "other"; t.kind = ["income","expense","save"].includes(t.kind) ? t.kind : "expense"; });
+  o.tx.forEach(t => { t.cur = t.cur || "UZS"; t.cat = t.cat || "other"; t.kind = ["income","expense","save"].includes(t.kind) ? t.kind : "expense"; if (t.kind === "save" && t.gid && t.amount > 0) t.kind = "expense"; });
   o.goals.forEach(g => { g.cur = g.cur || "UZS"; g.saved = g.saved || 0; });
   o.rec.forEach(r => { r.cur = r.cur || "UZS"; });
   o.deposits.forEach(d => { d.cur=d.cur||"UZS";d.rate=Number(d.rate)||0;d.term=Math.max(1,Number(d.term)||1);d.topups=Array.isArray(d.topups)?d.topups:[];d.frequency=d.frequency||"monthly";d.capitalized=!!d.capitalized;d.allowTopups=!!d.allowTopups; });
@@ -368,7 +368,7 @@ function goalInfo(g){
   if (rem <= 0) line = T("gDone");
   else if (g.dl) { const n = new Date(), ml = Math.max(1, (+g.dl.slice(0,4))*12 + (+g.dl.slice(5,7)) - (n.getFullYear()*12 + n.getMonth() + 1)); line = T("gNeed", {x:money(rem/ml, g.cur)}); }
   else { const dep = S.tx.filter(t => t.gid === g.id), months = new Set(dep.map(t => t.ts.slice(0,7))).size;
-    const net = dep.reduce((a,t) => a + cv(t.kind === "save" ? t.amount : 0, t.cur, g.cur), 0), pace = months ? net/months : 0;
+    const net = dep.reduce((a,t) => a + cv(t.amount, t.cur, g.cur), 0), pace = months ? net/months : 0;
     line = pace > 0 ? T("gEta", {n:Math.ceil(rem/pace)}) : T("gNoPace"); }
   return {pct, line};
 }
@@ -796,7 +796,7 @@ function drawAdd(){
 }
 function deleteTx(id){
   const t = S.tx.find(x => x.id === id); if (!t) return;
-  if (t.kind === "save" && t.gid && t.amount > 0) { const g = S.goals.find(x => x.id === t.gid); if (g) g.saved = Math.max(0, g.saved - cv(t.amount, t.cur, g.cur)); }
+  if (t.gid && t.amount > 0) { const g = S.goals.find(x => x.id === t.gid); if (g) g.saved = Math.max(0, g.saved - cv(t.amount, t.cur, g.cur)); }
   S.tx = S.tx.filter(x => x.id !== id); save();
 }
 let G = {};
@@ -828,7 +828,7 @@ document.addEventListener("click", e => {
   if (d.dc) { dsel = dsel === d.dc ? null : d.dc; return render(true); }
   if (d.hf) { hf = d.hf; return render(); }
   if (d.tx) { const t = S.tx.find(x => x.id === +d.tx); if (!t) return;
-    if (t.kind === "save") { if (confirm(L().delAsk)) { deleteTx(t.id); toast(L().deleted); render(); } return; } return openAdd(null, t); }
+    if (t.kind === "save" || t.gid) { if (confirm(L().delAsk)) { deleteTx(t.id); toast(L().deleted); render(); } return; } return openAdd(null, t); }
   if (d.k) { readAdd(); A.kind = d.k; A.cat = d.k === "expense" ? "food" : "salary"; return drawAdd(); }
   if (d.c) { readAdd(); A.cat = d.c; return drawAdd(); }
   if (d.ac) { readAdd(); A.cur = d.ac; return drawAdd(); }
@@ -866,7 +866,7 @@ document.addEventListener("click", e => {
     case "delTx": if (confirm(L().delAsk)) { deleteTx(A.id); closeModal(); toast(L().deleted); render(); } return;
     case "doDep": {
       const g = S.goals.find(x => x.id === G.gid), v = parseAmount($("d_amt").value); if (!g || v === null) return toast(L().badAmount);
-      if (G.mode === "dep") { if (v > cv(balance(), S.cur, g.cur) + 0.005) return toast(L().gNoFunds); g.saved += v; S.tx.push({id:uid(), kind:"save", amount:v, cur:g.cur, cat:"goal", gid:g.id, ts:isoNow()}); }
+      if (G.mode === "dep") { if (v > cv(balance(), S.cur, g.cur) + 0.005) return toast(L().gNoFunds); g.saved += v; S.tx.push({id:uid(), kind:"expense", amount:v, cur:g.cur, cat:"goal", gid:g.id, ts:isoNow()}); }
       else { if (v > g.saved + 0.005) return toast(L().gNoSaved); g.saved -= v; S.tx.push({id:uid(), kind:"save", amount:-v, cur:g.cur, cat:"goal", gid:g.id, ts:isoNow()}); }
       save(); closeModal(); haptic(); toast(L().gMoved); return render();
     }
