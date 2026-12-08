@@ -128,8 +128,7 @@ svg{display:block;max-width:100%}.legend{flex:1;min-width:0}.legend div{display:
 </style>
 </head>
 <body>
-<header><div class="logo"><i><svg class="i" style="stroke:#fff;width:18px;height:18px" viewBox="0 0 24 24"><path d="M2 12h5l2-6 4 12 2-6h7"/></svg></i><div>Finly<small>Your money. Your control.</small></div></div>
-<button class="ib" data-tab="more" aria-label="settings"><svg class="i" viewBox="0 0 24 24" id="gear"></svg></button></header>
+<header><div class="logo"><i><svg class="i" style="stroke:#fff;width:18px;height:18px" viewBox="0 0 24 24"><path d="M2 12h5l2-6 4 12 2-6h7"/></svg></i><div>Finly<small>Your money. Your control.</small></div></div></header>
 <div id="app"></div>
 <nav class="tabs" id="tabs"></nav>
 <div id="modal"></div>
@@ -485,13 +484,12 @@ const ICO = {
  stats:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', goals:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>', plus:'<path d="M12 5v14M5 12h14"/>',
  debts:'<path d="M3 7h18M5 7V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2M5 7v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7M9 12h6M9 16h4"/>', gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
 const svgi = k => `<svg class="i" viewBox="0 0 24 24">${ICO[k]}</svg>`;
-$("gear").innerHTML = ICO.gear;
 
 /* ================= экраны ================= */
 let tab = "home", sub = "ov", off = 0, hf = "all", hq = "", recKind = "expense", recCur = "UZS", budCat = null, quickKind = "auto";
 function renderTabs(){
-  const T5 = [["home","home"],["hist","hist"],["debts","debts"],["plus","plus"],["stats","stats"],["goals","goals"]];
-  $("tabs").innerHTML = T5.map(([k,i]) => k === "plus" ? `<button class="plus" data-act="new" aria-label="+">${svgi("plus")}</button>` : `<button class="${tab===k?"on":""}" data-tab="${k}">${svgi(i)}${L()[k]}</button>`).join("");
+  const T5 = [["home","home"],["hist","hist"],["debts","debts"],["plus","plus"],["stats","stats"],["goals","goals"],["more","gear"]];
+  $("tabs").innerHTML = T5.map(([k,i]) => k === "plus" ? `<button class="plus" data-act="new" aria-label="+">${svgi("plus")}</button>` : `<button class="${tab===k?"on":""}" data-tab="${k}">${svgi(i)}${k==="more"?L().settings:L()[k]}</button>`).join("");
 }
 function txRow(t, withDate){
   const col = COL[t.cat] || "#94A3B8", sgn = t.kind === "income" ? "+" : t.kind === "save" ? (t.amount < 0 ? "+" : "→ ") : "−";
